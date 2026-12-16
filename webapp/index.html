@@ -3,95 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SHADOW PASS — Noir & Or</title>
+  <title>SHADOW PASS</title>
   <style>
     :root {
-      --bg: #07080b;
-      --card: #10131a;
-      --card-2: #171b25;
+      --bg: #07080c;
+      --card: #141720;
+      --card-2: #1c202c;
       --gold: #f5c451;
-      --gold-2: #c68d1e;
-      --text: #f7f4eb;
-      --muted: #a6a093;
+      --gold-2: #c58c1d;
+      --text: #f6f3ea;
+      --muted: #a7a193;
       --line: rgba(245, 196, 81, 0.25);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px 14px 80px; line-height: 1.45; }
+    body { background: var(--bg); color: var(--text); padding: 14px 14px 92px; line-height: 1.45; }
     .container { max-width: 980px; margin: 0 auto; }
 
     .topbar {
       background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-      padding: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       margin-bottom: 14px;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
       width: 44px; height: 44px; border-radius: 12px;
       background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      color: #07080b; font-weight: 900; display: grid; place-items: center; font-size: 1.05rem;
+      color: #07080c; font-weight: 900; display: grid; place-items: center;
     }
-    .brand-name { font-size: 1.2rem; font-weight: 900; color: var(--gold); letter-spacing: 0.8px; }
-    .brand-sub { font-size: 0.82rem; color: var(--muted); }
+    .brand-name { font-size: 1.15rem; font-weight: 900; color: var(--gold); letter-spacing: 0.7px; }
+    .brand-sub { font-size: 0.8rem; color: var(--muted); }
 
     .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill-btn {
       background: var(--card-2); color: var(--text); border: 1px solid var(--line);
-      border-radius: 10px; padding: 9px 13px; font-size: 0.84rem; font-weight: 700;
+      border-radius: 10px; padding: 8px 12px; font-size: 0.83rem; font-weight: 700;
       cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
     }
     .pill-btn.gold {
-      background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #07080b; border-color: var(--gold);
+      background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #07080c; border-color: var(--gold);
     }
     .bell-badge {
-      background: var(--gold); color: #07080b; border-radius: 999px;
-      padding: 1px 7px; font-size: 0.75rem; font-weight: 900;
-    }
-
-    .nav-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
-    .nav-tab {
-      background: var(--card); color: var(--text); border: 1px solid var(--line);
-      border-radius: 10px; padding: 10px 14px; font-size: 0.84rem; font-weight: 800;
-      cursor: pointer; white-space: nowrap;
-    }
-    .nav-tab.active {
-      background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #07080b; border-color: var(--gold);
-    }
-
-    .banner {
-      background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--gold);
-      border-radius: 12px; padding: 13px 16px; margin-bottom: 16px; font-size: 0.9rem;
-    }
-
-    .page { display: none; }
-    .page.active { display: block; }
-
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px; margin-bottom: 18px;
-    }
-    .offer-card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-      padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
-    }
-    .offer-cat { font-size: 0.78rem; font-weight: 900; color: var(--gold); text-transform: uppercase; letter-spacing: 0.6px; }
-    .dur-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: var(--card-2); border: 1px solid var(--line); border-radius: 10px;
-      padding: 9px 11px; margin-top: 8px; font-size: 0.88rem;
-    }
-    .dur-price { color: var(--gold); font-weight: 900; white-space: nowrap; }
-
-    .btn-gold {
-      width: 100%; padding: 11px 14px; border: none; border-radius: 10px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      color: #07080b; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+      background: var(--gold); color: #07080c; border-radius: 999px;
+      padding: 1px 6px; font-size: 0.74rem; font-weight: 900;
     }
 
     .panel {
       background: var(--card); border: 1px solid var(--line); border-radius: 16px;
       padding: 18px; margin-bottom: 16px;
     }
-    .panel h2 { font-size: 1.06rem; color: var(--gold); margin-bottom: 12px; }
+    .panel h2 { font-size: 1.05rem; color: var(--gold); margin-bottom: 12px; }
     .box-soft {
       background: var(--card-2); border: 1px solid var(--line); border-radius: 12px;
       padding: 12px 14px; margin-bottom: 12px; font-size: 0.88rem;
@@ -102,49 +62,60 @@
       width: 100%; padding: 11px 12px; border-radius: 10px;
       border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 0.92rem;
     }
+    .btn-gold {
+      width: 100%; padding: 11px 14px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      color: #07080b; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+    }
     .msg { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 0.86rem; display: none; }
     .msg.ok { display: block; background: rgba(245,196,81,0.14); border: 1px solid var(--gold); color: var(--gold); }
     .msg.err { display: block; background: rgba(220,60,60,0.18); border: 1px solid #e05252; color: #ffb4b4; }
 
-    .cart-item {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      background: var(--card-2); border: 1px solid var(--line); border-radius: 12px;
-      padding: 12px; margin-bottom: 10px; font-size: 0.88rem;
+    .banner {
+      background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--gold);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.88rem;
     }
-    .qty-controls { display: flex; align-items: center; gap: 6px; }
-    .qty-btn {
-      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line);
-      background: var(--bg); color: var(--gold); font-weight: 900; cursor: pointer;
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .offer-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .offer-title { font-size: 0.95rem; font-weight: 900; color: var(--gold); margin-bottom: 8px; text-transform: uppercase; }
+
+    .key-card {
+      background: #0d0f15; border: 1px solid rgba(245, 196, 81, 0.55); border-radius: 14px;
+      padding: 16px; margin-top: 10px;
+    }
+    .key-label { font-size: 0.82rem; font-weight: 900; color: var(--gold); letter-spacing: 0.8px; text-transform: uppercase; }
+    .key-value {
+      font-size: 1.3rem; font-weight: 900; color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin: 8px 0; word-break: break-all;
     }
 
-    .item-box {
-      background: var(--card-2); border: 1px solid var(--line); border-radius: 12px;
-      padding: 12px 14px; margin-bottom: 10px; font-size: 0.88rem;
-    }
+    .item-box { background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; font-size: 0.88rem; }
     .item-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 800; margin-bottom: 5px; }
 
-    .stars-counter-box {
-      background: var(--card-2); border: 1px solid var(--gold); border-radius: 14px;
-      padding: 14px 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .star-picker { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-    .star-btn {
-      background: var(--card-2); border: 1px solid var(--line); color: var(--muted);
-      border-radius: 8px; padding: 8px 12px; font-size: 0.95rem; cursor: pointer; font-weight: 800;
-    }
+    .star-picker { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .star-btn { background: var(--card-2); border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 8px 11px; font-weight: 800; cursor: pointer; }
     .star-btn.active { background: var(--gold); color: #07080b; border-color: var(--gold); }
 
-    .notif-dropdown {
-      display: none; background: var(--card); border: 1px solid var(--gold);
-      border-radius: 14px; padding: 16px; margin-bottom: 14px;
-    }
+    .notif-dropdown { display: none; background: var(--card); border: 1px solid var(--gold); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
     .notif-dropdown.open { display: block; }
 
-    .footer-note {
-      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-      padding: 15px 16px; margin-top: 22px; font-size: 0.85rem; color: var(--muted);
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: var(--card); border-top: 1px solid var(--line);
+      display: flex; justify-content: space-around; padding: 8px 6px; z-index: 50;
     }
-    .footer-note strong { color: var(--gold); }
+    .bnav-btn {
+      background: transparent; border: none; color: var(--muted);
+      font-size: 0.75rem; font-weight: 800; cursor: pointer; padding: 6px 8px; border-radius: 8px;
+    }
+    .bnav-btn.active { background: var(--gold); color: #07080c; }
   </style>
 </head>
 <body>
@@ -154,107 +125,90 @@
         <div class="logo">SP</div>
         <div>
           <div class="brand-name">SHADOW PASS</div>
-          <div class="brand-sub" id="profileBadge">Profil : non connecté</div>
+          <div class="brand-sub" id="profileBar">Déconnecté</div>
         </div>
       </div>
       <div class="top-actions">
-        <button type="button" class="pill-btn" id="openCartTopBtn">
-          🛒 Panier (<span id="cartCount">0</span>)
-        </button>
-        <button type="button" class="pill-btn" id="bellBtn">
-          🔔 <span class="bell-badge" id="bellCount">0</span>
-        </button>
-        <a class="pill-btn gold" id="tgTopLink" href="https://t.me/Kaizen_sensi" target="_blank">Telegram</a>
-        <button type="button" class="pill-btn" id="authSwitchBtn" style="display:none;">Déconnexion</button>
+        <button type="button" class="pill-btn" id="topCartBtn">🛒 Panier (<span id="cartBadge">0</span>)</button>
+        <button type="button" class="pill-btn" id="bellBtn">🔔 <span class="bell-badge" id="bellBadge">0</span></button>
+        <a class="pill-btn gold" id="tgLinkTop" href="https://t.me/Kaizen_sensi" target="_blank">Telegram</a>
+        <button type="button" class="pill-btn" id="logoutBtn" style="display:none;">Déconnexion</button>
       </div>
     </div>
 
     <div id="notifPanel" class="notif-dropdown">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong style="color:var(--gold);">🔔 Notifications de commande</strong>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="color:var(--gold);">🔔 Notifications</strong>
         <button type="button" class="pill-btn" id="closeBellBtn">Fermer</button>
       </div>
-      <div id="notifList" class="brand-sub">Aucune notification pour le moment.</div>
+      <div id="notifList" class="brand-sub">Aucune notification.</div>
     </div>
 
-    <!-- ÉCRAN CONNEXION / INSCRIPTION OBLIGATOIRE AVANT ACCÈS -->
-    <section id="authGate" class="panel">
-      <h2>Connexion / Inscription — SHADOW PASS</h2>
-      <p class="brand-sub" style="margin-bottom:14px;">
-        Connectez-vous ou créez votre compte avec votre e-mail, votre nom/identifiant et votre mot de passe pour accéder au catalogue.
-      </p>
-      <div style="display:flex;gap:8px;margin-bottom:14px;">
-        <button type="button" class="pill-btn gold" id="modeLoginBtn">Connexion</button>
-        <button type="button" class="pill-btn" id="modeRegisterBtn">Inscription</button>
+    <!-- CONNEXION / INSCRIPTION / GOOGLE -->
+    <section id="authSection" class="panel">
+      <h2>Connexion / Inscription</h2>
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+        <button type="button" class="pill-btn gold" id="btnShowLogin">Connexion</button>
+        <button type="button" class="pill-btn" id="btnShowRegister">Inscription</button>
       </div>
       <form id="authForm">
         <div class="field">
           <label for="authEmail">E-mail</label>
-          <input id="authEmail" type="email" placeholder="exemple@email.com" required />
+          <input id="authEmail" type="email" required />
         </div>
-        <div class="field" id="authNameField" style="display:none;">
+        <div class="field" id="registerNameRow" style="display:none;">
           <label for="authName">Nom / Identifiant</label>
-          <input id="authName" type="text" placeholder="Ex : ShadowClient" />
+          <input id="authName" type="text" />
         </div>
         <div class="field">
-          <label for="authPassword">Mot de passe</label>
-          <input id="authPassword" type="password" placeholder="Votre mot de passe" required />
+          <label for="authPass">Mot de passe</label>
+          <input id="authPass" type="password" required />
         </div>
-        <button type="submit" class="btn-gold" id="authSubmitBtn">Se connecter</button>
+        <button type="submit" class="btn-gold" id="authSubmit">Se connecter</button>
       </form>
+      <div id="googleBtnWrap" style="margin-top:12px;"></div>
       <div id="authMsg" class="msg"></div>
     </section>
 
-    <!-- ESPACE PRINCIPAL APRÈS CONNEXION -->
-    <div id="appContent" style="display:none;">
-      <div class="nav-tabs">
-        <button type="button" class="nav-tab active" data-page="accueil">ACCUEIL</button>
-        <button type="button" class="nav-tab" data-page="panier">PANIER</button>
-        <button type="button" class="nav-tab" data-page="commandes">COMMANDES</button>
-        <button type="button" class="nav-tab" data-page="cadeau">CADEAU PASS</button>
-        <button type="button" class="nav-tab" data-page="avis">AVIS</button>
-        <button type="button" class="nav-tab" data-page="support">SUPPORT</button>
-      </div>
+    <!-- APPLICATION -->
+    <div id="mainApp" style="display:none;">
+      <div id="announcementBox" class="banner">SHADOW PASS — Pass Android Panel, Pass iPhone Panel, Pass Émulateur Panel & VPN · NatCash +509 56466804.</div>
 
-      <div id="announcementBar" class="banner">SHADOW PASS — Pass Android Panel, Pass iPhone Panel & Pass Émulateur Panel · NatCash +509 56466804.</div>
-
-      <!-- PAGE ACCUEIL -->
       <section id="page-accueil" class="page active">
-        <div id="offersGrid" class="grid"></div>
+        <div id="catalogGrid" class="grid"></div>
         <div id="homeMsg" class="msg"></div>
       </section>
 
-      <!-- PAGE PANIER -->
       <section id="page-panier" class="page">
         <div class="panel">
-          <h2>Mon Panier</h2>
-          <div id="cartItemsList"></div>
-          <div id="cartTotalBox" class="box-soft" style="margin-top:12px;">Total : <strong>0 HTG</strong></div>
-          <button type="button" class="btn-gold" id="goToCheckoutBtn">Valider la commande</button>
+          <h2>Panier</h2>
+          <div id="cartList"></div>
+          <div id="cartTotal" class="box-soft" style="margin-top:10px;">Total : <strong>0 HTG</strong></div>
+          <button type="button" class="btn-gold" id="btnValidateCart">Valider la commande</button>
         </div>
 
-        <div class="panel" id="checkoutPanel" style="display:none;">
+        <div class="panel" id="natcashSection" style="display:none;">
           <h2>Paiement NatCash</h2>
           <div class="box-soft">
-            Numéro NatCash officiel : <strong>+509 56466804</strong><br />
-            Montant exact à payer : <strong id="checkoutAmountText">0 HTG</strong>
+            Numéro NatCash : <strong>+509 56466804</strong><br />
+            Montant exact : <strong id="natcashExactAmount">0 HTG</strong>
           </div>
-          <form id="orderForm">
+          <form id="natcashForm">
             <div class="field">
-              <label for="payName">Nom du client</label>
-              <input id="payName" type="text" required />
+              <label for="ncName">Nom du client</label>
+              <input id="ncName" type="text" required />
             </div>
             <div class="field">
-              <label for="payPhone">Numéro NatCash (8 chiffres)</label>
-              <input id="payPhone" type="text" placeholder="Ex : 56466804" required />
+              <label for="ncPhone">Numéro NatCash (8 chiffres)</label>
+              <input id="ncPhone" type="text" required />
             </div>
             <div class="field">
-              <label for="payTranscode">Transcode NatCash (12 chiffres)</label>
-              <input id="payTranscode" type="text" maxlength="12" placeholder="12 chiffres" required />
+              <label for="ncCode">Transcode NatCash (12 chiffres)</label>
+              <input id="ncCode" type="text" maxlength="12" required />
             </div>
             <div class="field">
-              <label for="payProof">Capture d'écran du paiement</label>
-              <input id="payProof" type="file" accept="image/*" required />
+              <label for="ncProof">Capture d'écran du paiement</label>
+              <input id="ncProof" type="file" accept="image/*" required />
             </div>
             <button type="submit" class="btn-gold">Envoyer la commande</button>
           </form>
@@ -262,488 +216,412 @@
         </div>
       </section>
 
-      <!-- PAGE COMMANDES -->
       <section id="page-commandes" class="page">
         <div class="panel">
-          <h2>Mes commandes & livraisons</h2>
-          <button type="button" class="pill-btn" id="refreshOrdersBtn" style="margin-bottom:12px;">Actualiser</button>
-          <div id="ordersContainer"><div class="brand-sub">Aucune commande pour l'instant.</div></div>
+          <h2>Mes commandes</h2>
+          <button type="button" class="pill-btn" id="refreshOrdersBtn" style="margin-bottom:10px;">Actualiser</button>
+          <div id="ordersList"><div class="brand-sub">Aucune commande.</div></div>
         </div>
       </section>
 
-      <!-- PAGE CADEAU PASS -->
       <section id="page-cadeau" class="page">
         <div class="panel">
-          <h2>🎁 Cadeau Pass (partagé pour tous)</h2>
-          <div id="giftsContainer"><div class="brand-sub">Aucun cadeau pass disponible pour le moment.</div></div>
+          <h2>🎁 Cadeau Pass</h2>
+          <div id="giftsList"><div class="brand-sub">Aucun cadeau disponible.</div></div>
         </div>
       </section>
 
-      <!-- PAGE AVIS -->
       <section id="page-avis" class="page">
-        <div class="stars-counter-box">
-          <div>
-            <div style="font-size:0.8rem;color:var(--muted);">Étoiles & participants</div>
-            <div id="starsSummary" style="font-size:1.1rem;font-weight:900;color:var(--gold);">★ 0 étoile · 0 avis</div>
-          </div>
-          <div style="font-size:1.05rem;font-weight:800;color:var(--gold);">★★★★★</div>
-        </div>
-
         <div class="panel">
-          <h2>Laisser un avis</h2>
+          <h2>Avis & Étoiles</h2>
+          <div id="reviewsStats" class="box-soft">★ 0 étoile · 0 avis</div>
           <div class="star-picker" id="starPicker">
-            <button type="button" class="star-btn" data-val="1">1 ★</button>
-            <button type="button" class="star-btn" data-val="2">2 ★</button>
-            <button type="button" class="star-btn" data-val="3">3 ★</button>
-            <button type="button" class="star-btn" data-val="4">4 ★</button>
-            <button type="button" class="star-btn active" data-val="5">5 ★</button>
+            <button type="button" class="star-btn" data-s="1">1 ★</button>
+            <button type="button" class="star-btn" data-s="2">2 ★</button>
+            <button type="button" class="star-btn" data-s="3">3 ★</button>
+            <button type="button" class="star-btn" data-s="4">4 ★</button>
+            <button type="button" class="star-btn active" data-s="5">5 ★</button>
           </div>
           <form id="reviewForm">
             <div class="field">
-              <label for="rAuthor">Nom / Pseudo</label>
-              <input id="rAuthor" type="text" placeholder="Votre nom ou pseudo" required />
+              <label for="revAuthor">Pseudonyme</label>
+              <input id="revAuthor" type="text" required />
             </div>
             <div class="field">
-              <label for="rComment">Commentaire</label>
-              <textarea id="rComment" rows="2" placeholder="Votre commentaire..." required></textarea>
+              <label for="revComment">Commentaire</label>
+              <textarea id="revComment" rows="2" required></textarea>
             </div>
             <button type="submit" class="btn-gold">Publier l'avis</button>
           </form>
           <div id="reviewMsg" class="msg"></div>
         </div>
-
         <div class="panel">
-          <h2>Avis des clients</h2>
-          <div id="reviewsList"><div class="brand-sub">Aucun avis publié pour l'instant.</div></div>
+          <h2>Tous les avis</h2>
+          <div id="reviewsFeed"></div>
         </div>
       </section>
 
-      <!-- PAGE SUPPORT -->
       <section id="page-support" class="page">
         <div class="panel">
-          <h2>Support SHADOW PASS</h2>
-          <p class="brand-sub" style="margin-bottom:12px;">
-            Contactez l'administrateur sur Telegram pour toute question ou validation de paiement NatCash (+509 56466804).
-          </p>
-          <a class="pill-btn gold" id="supportTgBtn" href="https://t.me/Kaizen_sensi" target="_blank">Contacter @Kaizen_sensi sur Telegram</a>
+          <h2>Support & Profil</h2>
+          <div id="profileDetailBox" class="box-soft"></div>
+          <a class="pill-btn gold" id="tgLinkSupport" href="https://t.me/Kaizen_sensi" target="_blank">Contacter sur Telegram</a>
         </div>
       </section>
-
-      <div class="footer-note">
-        <strong>SHADOW PASS</strong> — Les personnes qui achètent les VPN, VPN Pro et VPN VIP Pro sont invitées via le lien spécial pour recevoir les panels spéciaux.
-      </div>
     </div>
   </div>
 
+  <nav class="bottom-nav">
+    <button type="button" class="bnav-btn active" data-tab="accueil">Accueil</button>
+    <button type="button" class="bnav-btn" data-tab="panier">Panier</button>
+    <button type="button" class="bnav-btn" data-tab="commandes">Commandes</button>
+    <button type="button" class="bnav-btn" data-tab="cadeau">Cadeau</button>
+    <button type="button" class="bnav-btn" data-tab="avis">Avis</button>
+    <button type="button" class="bnav-btn" data-tab="support">Support</button>
+  </nav>
+
   <script>
-    const CATALOG = [
-      {
-        category: "PASS ANDROID PANEL",
-        plans: [
-          { id: "android_2j", duration: "2 jours", price_htg: 701 },
-          { id: "android_7j", duration: "7 jours", price_htg: 1178 },
-          { id: "android_30j", duration: "30 jours", price_htg: 2244 },
-          { id: "android_perm", duration: "Permanent", price_htg: 14331 }
-        ]
-      },
-      {
-        category: "PASS IPHONE PANEL",
-        plans: [
-          { id: "iphone_1j", duration: "1 jour", price_htg: 701 },
-          { id: "iphone_7j", duration: "7 jours", price_htg: 1178 },
-          { id: "iphone_perm", duration: "Permanent", price_htg: 14310 }
-        ]
-      },
-      {
-        category: "PASS ÉMULATEUR PANEL",
-        plans: [
-          { id: "emu_1j", duration: "1 jour", price_htg: 701 },
-          { id: "emu_15j", duration: "15 jours", price_htg: 1404 },
-          { id: "emu_30j", duration: "30 jours", price_htg: 2584 },
-          { id: "emu_perm", duration: "Permanent", price_htg: 14331 }
-        ]
-      }
-    ];
-
+    let CATALOG = [];
     let AUTH_MODE = "login";
-    let SELECTED_STARS = 5;
-    let TOKEN = localStorage.getItem("sp_auth_token") || "";
-    let PROFILE = null;
+    let TOKEN = localStorage.getItem("sp_token") || "";
+    let USER = null;
     let CART = JSON.parse(localStorage.getItem("sp_cart") || "[]");
+    let STARS = 5;
 
-    function fmtHtg(n) {
-      return Number(n || 0).toLocaleString("fr-FR") + " HTG";
-    }
-
-    function showMsg(id, txt, isErr = false) {
+    function fmt(n) { return Number(n || 0).toLocaleString("fr-FR") + " HTG"; }
+    function showMsg(id, t, err = false) {
       const el = document.getElementById(id);
       if (!el) return;
-      el.textContent = txt;
-      el.className = "msg " + (isErr ? "err" : "ok");
+      el.textContent = t;
+      el.className = "msg " + (err ? "err" : "ok");
     }
 
-    function saveCart() {
-      localStorage.setItem("sp_cart", JSON.stringify(CART));
-      renderCart();
+    function setTab(tab) {
+      document.querySelectorAll(".bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + tab));
     }
+    document.querySelectorAll(".bnav-btn").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+    document.getElementById("topCartBtn").onclick = () => setTab("panier");
+    document.getElementById("bellBtn").onclick = () => document.getElementById("notifPanel").classList.toggle("open");
+    document.getElementById("closeBellBtn").onclick = () => document.getElementById("notifPanel").classList.remove("open");
 
-    function switchPage(page) {
-      document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.page === page));
-      document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + page));
-    }
-
-    function applyAuthState() {
-      const loggedIn = Boolean(TOKEN && PROFILE);
-      document.getElementById("authGate").style.display = loggedIn ? "none" : "block";
-      document.getElementById("appContent").style.display = loggedIn ? "block" : "none";
-      document.getElementById("authSwitchBtn").style.display = loggedIn ? "inline-flex" : "none";
-      if (loggedIn) {
-        document.getElementById("profileBadge").textContent = `Profil : ${PROFILE.name} (${PROFILE.email})`;
-        if (!document.getElementById("payName").value) {
-          document.getElementById("payName").value = PROFILE.name || "";
-        }
-        if (!document.getElementById("rAuthor").value) {
-          document.getElementById("rAuthor").value = PROFILE.name || "";
-        }
+    function renderAuth() {
+      const ok = Boolean(TOKEN && USER);
+      document.getElementById("authSection").style.display = ok ? "none" : "block";
+      document.getElementById("mainApp").style.display = ok ? "block" : "none";
+      document.getElementById("logoutBtn").style.display = ok ? "inline-flex" : "none";
+      if (ok) {
+        document.getElementById("profileBar").textContent = `${USER.name} · ${USER.email} · ${USER.status || "Actif"}`;
+        document.getElementById("profileDetailBox").innerHTML = `<strong>Pseudo :</strong> ${USER.name}<br><strong>E-mail :</strong> ${USER.email}<br><strong>Statut :</strong> ${USER.status || "Actif"}`;
+        if (!document.getElementById("ncName").value) document.getElementById("ncName").value = USER.name || "";
+        if (!document.getElementById("revAuthor").value) document.getElementById("revAuthor").value = USER.name || "";
       } else {
-        document.getElementById("profileBadge").textContent = "Profil : non connecté";
+        document.getElementById("profileBar").textContent = "Déconnecté";
       }
     }
 
-    document.getElementById("modeLoginBtn").onclick = () => {
+    document.getElementById("btnShowLogin").onclick = () => {
       AUTH_MODE = "login";
-      document.getElementById("modeLoginBtn").className = "pill-btn gold";
-      document.getElementById("modeRegisterBtn").className = "pill-btn";
-      document.getElementById("authNameField").style.display = "none";
-      document.getElementById("authSubmitBtn").textContent = "Se connecter";
+      document.getElementById("btnShowLogin").className = "pill-btn gold";
+      document.getElementById("btnShowRegister").className = "pill-btn";
+      document.getElementById("registerNameRow").style.display = "none";
+      document.getElementById("authSubmit").textContent = "Se connecter";
     };
-
-    document.getElementById("modeRegisterBtn").onclick = () => {
+    document.getElementById("btnShowRegister").onclick = () => {
       AUTH_MODE = "register";
-      document.getElementById("modeRegisterBtn").className = "pill-btn gold";
-      document.getElementById("modeLoginBtn").className = "pill-btn";
-      document.getElementById("authNameField").style.display = "block";
-      document.getElementById("authSubmitBtn").textContent = "Créer mon compte";
+      document.getElementById("btnShowRegister").className = "pill-btn gold";
+      document.getElementById("btnShowLogin").className = "pill-btn";
+      document.getElementById("registerNameRow").style.display = "block";
+      document.getElementById("authSubmit").textContent = "Créer un compte";
     };
 
     document.getElementById("authForm").onsubmit = async e => {
       e.preventDefault();
-      const endpoint = AUTH_MODE === "register" ? "/api/auth/register" : "/api/auth/login";
-      const payload = {
-        email: document.getElementById("authEmail").value.trim(),
-        name: document.getElementById("authName").value.trim(),
-        password: document.getElementById("authPassword").value
-      };
-      const r = await fetch(endpoint, {
+      const url = AUTH_MODE === "register" ? "/api/auth/register" : "/api/auth/login";
+      const r = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({
+          email: document.getElementById("authEmail").value.trim(),
+          name: document.getElementById("authName").value.trim(),
+          password: document.getElementById("authPass").value
+        })
       });
       const d = await r.json();
-      if (!d.ok) {
-        showMsg("authMsg", d.error || "Erreur d'authentification", true);
-        return;
-      }
-      TOKEN = d.token;
-      PROFILE = d.user;
-      localStorage.setItem("sp_auth_token", TOKEN);
-      applyAuthState();
-      await loadPublicData();
+      if (!d.ok) { showMsg("authMsg", d.error || "Erreur", true); return; }
+      TOKEN = d.token; USER = d.user;
+      localStorage.setItem("sp_token", TOKEN);
+      renderAuth();
       await loadOrders();
     };
 
-    document.getElementById("authSwitchBtn").onclick = () => {
-      TOKEN = "";
-      PROFILE = null;
-      localStorage.removeItem("sp_auth_token");
-      applyAuthState();
+    window.handleGoogleCredentialResponse = async response => {
+      const r = await fetch("/api/auth/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id_token: response.credential })
+      });
+      const d = await r.json();
+      if (!d.ok) { showMsg("authMsg", d.error || "Connexion Google échouée", true); return; }
+      TOKEN = d.token; USER = d.user;
+      localStorage.setItem("sp_token", TOKEN);
+      renderAuth();
+      await loadOrders();
     };
 
-    document.querySelectorAll(".nav-tab").forEach(t => {
-      t.onclick = () => switchPage(t.dataset.page);
-    });
-    document.getElementById("openCartTopBtn").onclick = () => switchPage("panier");
-    document.getElementById("bellBtn").onclick = () => document.getElementById("notifPanel").classList.toggle("open");
-    document.getElementById("closeBellBtn").onclick = () => document.getElementById("notifPanel").classList.remove("open");
-
-    document.querySelectorAll(".star-btn").forEach(b => {
-      b.onclick = () => {
-        SELECTED_STARS = Number(b.dataset.val);
-        document.querySelectorAll(".star-btn").forEach(x => x.classList.toggle("active", Number(x.dataset.val) <= SELECTED_STARS));
-      };
-    });
+    document.getElementById("logoutBtn").onclick = () => {
+      TOKEN = ""; USER = null;
+      localStorage.removeItem("sp_token");
+      renderAuth();
+    };
 
     function renderCatalog() {
-      const grid = document.getElementById("offersGrid");
+      const grid = document.getElementById("catalogGrid");
       grid.innerHTML = CATALOG.map((cat, idx) => {
-        const rows = cat.plans.map((p, pIdx) => `
-          <label class="dur-row">
-            <span style="display:flex;align-items:center;gap:8px;">
-              <input type="radio" name="sel_${idx}" value="${pIdx}" ${pIdx === 0 ? "checked" : ""} style="width:auto;" />
-              <span>${p.duration}</span>
-            </span>
-            <span class="dur-price">${fmtHtg(p.price_htg)}</span>
-          </label>
-        `).join("");
-
+        const opts = cat.plans.map((p, i) => {
+          const text = cat.kind === "vpn"
+            ? `${p.label || "VPN"} — ${p.duration} (${fmt(p.price_htg)})`
+            : `${p.duration} — ${fmt(p.price_htg)}`;
+          return `<option value="${i}">${text}</option>`;
+        }).join("");
         return `
           <div class="offer-card">
             <div>
-              <div class="offer-cat">${cat.category}</div>
-              ${rows}
+              <div class="offer-title">${cat.category}</div>
+              <div class="field">
+                <label>Choisir la durée / formule</label>
+                <select id="planSel_${idx}">${opts}</select>
+              </div>
             </div>
-            <button type="button" class="btn-gold add-cart-btn" data-cat-idx="${idx}">+ Ajouter au panier</button>
+            <button type="button" class="btn-gold add-btn" data-idx="${idx}">Ajouter au panier</button>
           </div>
         `;
       }).join("");
 
-      grid.querySelectorAll(".add-cart-btn").forEach(btn => {
+      grid.querySelectorAll(".add-btn").forEach(btn => {
         btn.onclick = () => {
-          const cIdx = Number(btn.dataset.catIdx);
-          const cat = CATALOG[cIdx];
-          const checked = grid.querySelector(`input[name="sel_${cIdx}"]:checked`);
-          const plan = cat.plans[checked ? Number(checked.value) : 0];
-          const existing = CART.find(item => item.id === plan.id);
-          if (existing) {
-            existing.qty += 1;
-          } else {
-            CART.push({
-              id: plan.id,
-              category: cat.category,
-              duration: plan.duration,
-              price_htg: plan.price_htg,
-              qty: 1
-            });
-          }
-          saveCart();
-          showMsg("homeMsg", `Ajouté au panier : ${cat.category} (${plan.duration}) — ${fmtHtg(plan.price_htg)}.`);
+          const idx = Number(btn.dataset.idx);
+          const cat = CATALOG[idx];
+          const sel = document.getElementById("planSel_" + idx);
+          const plan = cat.plans[Number(sel.value) || 0];
+          const found = CART.find(x => x.id === plan.id);
+          if (found) found.qty += 1;
+          else CART.push({ id: plan.id, category: cat.category, duration: plan.duration, price_htg: plan.price_htg, qty: 1 });
+          localStorage.setItem("sp_cart", JSON.stringify(CART));
+          renderCart();
+          showMsg("homeMsg", `Ajouté au panier : ${cat.category} (${plan.duration}) — ${fmt(plan.price_htg)}`);
         };
       });
     }
 
     function renderCart() {
-      const totalQty = CART.reduce((acc, i) => acc + i.qty, 0);
-      const totalAmount = CART.reduce((acc, i) => acc + i.qty * i.price_htg, 0);
-      document.getElementById("cartCount").textContent = String(totalQty);
-      document.getElementById("cartTotalBox").innerHTML = `Total : <strong>${fmtHtg(totalAmount)}</strong>`;
-      document.getElementById("checkoutAmountText").textContent = fmtHtg(totalAmount);
+      const count = CART.reduce((a, b) => a + b.qty, 0);
+      const total = CART.reduce((a, b) => a + b.qty * b.price_htg, 0);
+      document.getElementById("cartBadge").textContent = String(count);
+      document.getElementById("cartTotal").innerHTML = `Total : <strong>${fmt(total)}</strong>`;
+      document.getElementById("natcashExactAmount").textContent = fmt(total);
 
-      const list = document.getElementById("cartItemsList");
+      const box = document.getElementById("cartList");
       if (!CART.length) {
-        list.innerHTML = `<div class="brand-sub">Votre panier est vide.</div>`;
-        document.getElementById("checkoutPanel").style.display = "none";
+        box.innerHTML = `<div class="brand-sub">Votre panier est vide.</div>`;
+        document.getElementById("natcashSection").style.display = "none";
         return;
       }
-
-      list.innerHTML = CART.map((item, idx) => `
-        <div class="cart-item">
-          <div>
-            <div style="font-weight:800;color:var(--gold);">${item.category}</div>
-            <div>Durée : ${item.duration} · ${fmtHtg(item.price_htg)}</div>
-          </div>
-          <div class="qty-controls">
-            <button type="button" class="qty-btn dec-btn" data-idx="${idx}">-</button>
-            <span style="min-width:22px;text-align:center;font-weight:800;">${item.qty}</span>
-            <button type="button" class="qty-btn inc-btn" data-idx="${idx}">+</button>
-            <button type="button" class="qty-btn del-btn" data-idx="${idx}">✕</button>
+      box.innerHTML = CART.map((it, i) => `
+        <div class="item-box">
+          <div class="item-top"><span>${it.category}</span><span>${fmt(it.price_htg * it.qty)}</span></div>
+          <div class="brand-sub">Durée : ${it.duration} · Quantité : ${it.qty}</div>
+          <div style="margin-top:8px;display:flex;gap:6px;">
+            <button type="button" class="pill-btn c-dec" data-i="${i}">-</button>
+            <button type="button" class="pill-btn c-inc" data-i="${i}">+</button>
+            <button type="button" class="pill-btn c-del" data-i="${i}">Retirer</button>
           </div>
         </div>
       `).join("");
 
-      list.querySelectorAll(".dec-btn").forEach(b => {
-        b.onclick = () => {
-          const i = Number(b.dataset.idx);
-          if (CART[i].qty > 1) CART[i].qty -= 1;
-          else CART.splice(i, 1);
-          saveCart();
-        };
+      box.querySelectorAll(".c-dec").forEach(b => b.onclick = () => {
+        const i = Number(b.dataset.i);
+        if (CART[i].qty > 1) CART[i].qty -= 1; else CART.splice(i, 1);
+        localStorage.setItem("sp_cart", JSON.stringify(CART)); renderCart();
       });
-      list.querySelectorAll(".inc-btn").forEach(b => {
-        b.onclick = () => {
-          CART[Number(b.dataset.idx)].qty += 1;
-          saveCart();
-        };
+      box.querySelectorAll(".c-inc").forEach(b => b.onclick = () => {
+        CART[Number(b.dataset.i)].qty += 1;
+        localStorage.setItem("sp_cart", JSON.stringify(CART)); renderCart();
       });
-      list.querySelectorAll(".del-btn").forEach(b => {
-        b.onclick = () => {
-          CART.splice(Number(b.dataset.idx), 1);
-          saveCart();
-        };
+      box.querySelectorAll(".c-del").forEach(b => b.onclick = () => {
+        CART.splice(Number(b.dataset.i), 1);
+        localStorage.setItem("sp_cart", JSON.stringify(CART)); renderCart();
       });
     }
 
-    document.getElementById("goToCheckoutBtn").onclick = () => {
-      if (!CART.length) {
-        showMsg("orderMsg", "Ajoutez d'abord un article dans le panier.", true);
-        return;
-      }
-      document.getElementById("checkoutPanel").style.display = "block";
-      document.getElementById("checkoutPanel").scrollIntoView({ behavior: "smooth" });
+    document.getElementById("btnValidateCart").onclick = () => {
+      if (!CART.length) return;
+      document.getElementById("natcashSection").style.display = "block";
+      document.getElementById("natcashSection").scrollIntoView({ behavior: "smooth" });
     };
 
-    document.getElementById("orderForm").onsubmit = async e => {
+    document.getElementById("natcashForm").onsubmit = async e => {
       e.preventDefault();
-      if (!CART.length) {
-        showMsg("orderMsg", "Votre panier est vide.", true);
+      const code = document.getElementById("ncCode").value.trim();
+      if (!/^\d{12}$/.test(code)) {
+        showMsg("orderMsg", "Le transcode NatCash doit comporter 12 chiffres.", true);
         return;
       }
-      const transcode = document.getElementById("payTranscode").value.trim();
-      if (!/^\d{12}$/.test(transcode)) {
-        showMsg("orderMsg", "Le transcode NatCash doit contenir exactement 12 chiffres.", true);
-        return;
-      }
-
       const fd = new FormData();
-      fd.append("client_name", document.getElementById("payName").value.trim());
-      fd.append("phone", document.getElementById("payPhone").value.trim());
-      fd.append("transcode", transcode);
+      fd.append("client_name", document.getElementById("ncName").value.trim());
+      fd.append("phone", document.getElementById("ncPhone").value.trim());
+      fd.append("transcode", code);
       fd.append("items_json", JSON.stringify(CART));
-      const proof = document.getElementById("payProof").files[0];
-      if (proof) fd.append("proof", proof);
+      const f = document.getElementById("ncProof").files[0];
+      if (f) fd.append("proof", f);
 
-      const r = await fetch("/api/orders", {
-        method: "POST",
-        headers: { Authorization: "Bearer " + TOKEN },
-        body: fd
-      });
+      const r = await fetch("/api/orders", { method: "POST", headers: { Authorization: "Bearer " + TOKEN }, body: fd });
       const d = await r.json();
-      if (!d.ok) {
-        showMsg("orderMsg", d.error || "Erreur lors de l'envoi", true);
-        return;
-      }
+      if (!d.ok) { showMsg("orderMsg", d.error || "Erreur", true); return; }
       CART = [];
-      saveCart();
-      document.getElementById("checkoutPanel").style.display = "none";
-      document.getElementById("payTranscode").value = "";
-      document.getElementById("payProof").value = "";
-      showMsg("orderMsg", `Commande #${d.orderId} envoyée avec date et heure (${d.createdAtLabel}).`);
+      localStorage.setItem("sp_cart", "[]");
+      renderCart();
+      document.getElementById("natcashSection").style.display = "none";
+      document.getElementById("ncCode").value = "";
+      document.getElementById("ncProof").value = "";
+      showMsg("orderMsg", `Commande #${d.orderId} confirmée (${d.createdAtLabel}).`);
       await loadOrders();
-      switchPage("commandes");
+      setTab("commandes");
     };
 
-    function renderGifts(gifts) {
-      const box = document.getElementById("giftsContainer");
-      if (!gifts || !gifts.length) {
-        box.innerHTML = `<div class="brand-sub">Aucun cadeau pass disponible pour le moment.</div>`;
-        return;
+    function renderDeliveryBlock(deliv) {
+      if (!deliv) return "";
+      if (deliv.kind === "vpn") {
+        return `
+          <div class="key-card">
+            <div class="key-label">LIEN DU VPN</div>
+            <div style="margin:6px 0;"><a href="${deliv.link_url}" target="_blank" style="color:#f5c451;font-weight:800;">${deliv.link_url}</a></div>
+            <a class="pill-btn gold" href="${deliv.link_url}" target="_blank">Ouvrir le lien</a>
+            <div class="key-label" style="margin-top:12px;">VIDÉO D'INSTALLATION</div>
+            <div style="margin:6px 0;"><a href="${deliv.video_url}" target="_blank" style="color:#f5c451;">${deliv.video_url}</a></div>
+            <div class="brand-sub" style="margin-top:8px;">Commande #${deliv.order_id} · ${deliv.instructions || ""}</div>
+          </div>
+        `;
       }
-      box.innerHTML = gifts.map(g => `
-        <div class="item-box">
-          <div class="item-top"><span style="color:var(--gold);">${g.title}</span><span>PUBLIC</span></div>
-          <div>Clé / Code : <strong>${g.code}</strong></div>
+      return `
+        <div class="key-card">
+          <div class="key-label">KEY DU PANEL</div>
+          <div class="key-value">${deliv.panel_key}</div>
+          <div class="brand-sub" style="margin-bottom:8px;">${deliv.timer_info || ("Durée : " + deliv.duration)}</div>
+          <button type="button" class="pill-btn gold copy-key-btn" data-key="${deliv.panel_key}">Copier la Key</button>
+          <div class="key-label" style="margin-top:12px;">LIEN DU PANEL</div>
+          <div style="margin:6px 0;"><a href="${deliv.link_url}" target="_blank" style="color:#f5c451;">${deliv.link_url}</a></div>
+          <a class="pill-btn" href="${deliv.link_url}" target="_blank">Ouvrir le lien</a>
+          <div class="key-label" style="margin-top:12px;">VIDÉO D'INSTALLATION</div>
+          <div style="margin:6px 0;"><a href="${deliv.video_url}" target="_blank" style="color:#f5c451;">${deliv.video_url}</a></div>
         </div>
-      `).join("");
+      `;
     }
 
-    function renderReviews(reviews, totalStars, totalCount) {
-      const count = totalCount || (reviews ? reviews.length : 0);
-      const stars = totalStars || 0;
-      document.getElementById("starsSummary").textContent = `★ ${stars} étoile(s) · ${count} personne(s)`;
-      const list = document.getElementById("reviewsList");
-      if (!reviews || !reviews.length) {
-        list.innerHTML = `<div class="brand-sub">Aucun avis pour l'instant.</div>`;
-        return;
-      }
-      list.innerHTML = reviews.map(rv => `
-        <div class="item-box">
-          <div class="item-top"><span>${rv.author}</span><span style="color:var(--gold);">${"★".repeat(Number(rv.stars))}</span></div>
-          <div>${rv.comment}</div>
-          <div class="brand-sub" style="margin-top:4px;">${rv.date}</div>
-        </div>
-      `).join("");
-    }
-
-    async function loadPublicData() {
-      try {
-        const r = await fetch("/api/state");
-        if (!r.ok) return;
-        const d = await r.json();
-        if (d.announcement) document.getElementById("announcementBar").textContent = d.announcement;
-        const tg = d.telegramUrl || "https://t.me/Kaizen_sensi";
-        document.getElementById("tgTopLink").href = tg;
-        document.getElementById("supportTgBtn").href = tg;
-        renderGifts(d.gifts || []);
-        renderReviews(d.reviews || [], d.totalStars || 0, d.totalReviews || 0);
-      } catch (_) {}
+    function bindCopyButtons() {
+      document.querySelectorAll(".copy-key-btn").forEach(btn => {
+        btn.onclick = async () => {
+          try { await navigator.clipboard.writeText(btn.dataset.key || ""); btn.textContent = "Key copiée"; } catch (_) {}
+        };
+      });
     }
 
     async function loadOrders() {
       if (!TOKEN) return;
-      try {
-        const r = await fetch("/api/client/orders", { headers: { Authorization: "Bearer " + TOKEN } });
-        const d = await r.json();
-        if (!d.ok) return;
+      const r = await fetch("/api/client/orders", { headers: { Authorization: "Bearer " + TOKEN } });
+      const d = await r.json();
+      if (!d.ok) return;
 
-        const orders = d.orders || [];
-        const notifs = d.notifications || [];
-        document.getElementById("bellCount").textContent = String(notifs.length);
-        document.getElementById("notifList").innerHTML = notifs.length
-          ? notifs.map(n => `
-              <div class="item-box">
-                <div class="item-top"><span style="color:var(--gold);">${n.title}</span><span class="brand-sub">${n.date}</span></div>
-                <div>${n.message}</div>
-                ${n.delivery ? `<div style="margin-top:8px;">${n.delivery}</div>` : ""}
-              </div>
-            `).join("")
-          : `<div class="brand-sub">Aucune notification pour le moment.</div>`;
+      const notifs = d.notifications || [];
+      document.getElementById("bellBadge").textContent = String(notifs.length);
+      document.getElementById("notifList").innerHTML = notifs.length
+        ? notifs.map(n => `
+            <div class="item-box">
+              <div class="item-top"><span style="color:var(--gold);">${n.title}</span><span class="brand-sub">${n.date}</span></div>
+              <div>${n.message}</div>
+              ${renderDeliveryBlock(n.delivery)}
+            </div>
+          `).join("")
+        : `<div class="brand-sub">Aucune notification.</div>`;
 
-        const box = document.getElementById("ordersContainer");
-        if (!orders.length) {
-          box.innerHTML = `<div class="brand-sub">Aucune commande pour l'instant.</div>`;
-          return;
-        }
-        box.innerHTML = orders.map(o => `
-          <div class="item-box">
-            <div class="item-top"><span>#${o.id} · ${o.summary}</span><span style="color:var(--gold);">${o.status}</span></div>
-            <div class="brand-sub">${fmtHtg(o.total_htg)} · Transcode : ${o.transcode} · ${o.date}</div>
-            ${o.waitingMessage ? `<div style="margin-top:6px;color:var(--gold);">${o.waitingMessage}</div>` : ""}
-            ${o.deliveryHtml ? `<div style="margin-top:8px;">${o.deliveryHtml}</div>` : ""}
-          </div>
-        `).join("");
-      } catch (_) {}
+      const orders = d.orders || [];
+      document.getElementById("ordersList").innerHTML = orders.length
+        ? orders.map(o => `
+            <div class="item-box">
+              <div class="item-top"><span>#${o.id} · ${o.summary}</span><span style="color:var(--gold);">${o.status}</span></div>
+              <div class="brand-sub">${fmt(o.total_htg)} · Transcode : ${o.transcode} · ${o.date}</div>
+              ${o.waitingMessage ? `<div style="margin-top:6px;color:var(--gold);">${o.waitingMessage}</div>` : ""}
+              ${renderDeliveryBlock(o.delivery)}
+            </div>
+          `).join("")
+        : `<div class="brand-sub">Aucune commande.</div>`;
+      bindCopyButtons();
     }
+
+    document.querySelectorAll(".star-btn").forEach(b => b.onclick = () => {
+      STARS = Number(b.dataset.s);
+      document.querySelectorAll(".star-btn").forEach(x => x.classList.toggle("active", Number(x.dataset.s) <= STARS));
+    });
 
     document.getElementById("reviewForm").onsubmit = async e => {
       e.preventDefault();
       const r = await fetch("/api/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          author: document.getElementById("rAuthor").value.trim(),
-          stars: SELECTED_STARS,
-          comment: document.getElementById("rComment").value.trim()
-        })
+        body: JSON.stringify({ author: document.getElementById("revAuthor").value.trim(), stars: STARS, comment: document.getElementById("revComment").value.trim() })
       });
       const d = await r.json();
-      if (!d.ok) {
-        showMsg("reviewMsg", d.error || "Erreur", true);
-        return;
-      }
-      document.getElementById("rComment").value = "";
-      showMsg("reviewMsg", "Avis publié !");
+      if (!d.ok) { showMsg("reviewMsg", d.error || "Erreur", true); return; }
+      document.getElementById("revComment").value = "";
+      showMsg("reviewMsg", "Avis publié.");
       renderReviews(d.reviews, d.totalStars, d.totalReviews);
     };
 
-    document.getElementById("refreshOrdersBtn").onclick = loadOrders;
+    function renderReviews(reviews, totalStars, totalReviews) {
+      document.getElementById("reviewsStats").textContent = `★ ${totalStars || 0} étoile(s) · ${totalReviews || 0} personne(s)`;
+      document.getElementById("reviewsFeed").innerHTML = (reviews && reviews.length)
+        ? reviews.map(rv => `<div class="item-box"><div class="item-top"><span>${rv.author}</span><span style="color:var(--gold);">${"★".repeat(rv.stars)}</span></div><div>${rv.comment}</div><div class="brand-sub" style="margin-top:4px;">${rv.date}</div></div>`).join("")
+        : `<div class="brand-sub">Aucun avis pour l'instant.</div>`;
+    }
 
-    (async () => {
+    async function initApp() {
+      const r = await fetch("/api/state");
+      const d = await r.json();
+      CATALOG = d.catalog || [];
+      if (d.announcement) document.getElementById("announcementBox").textContent = d.announcement;
+      const tg = d.telegramUrl || "https://t.me/Kaizen_sensi";
+      document.getElementById("tgLinkTop").href = tg;
+      document.getElementById("tgLinkSupport").href = tg;
       renderCatalog();
       renderCart();
-      await loadPublicData();
-      if (TOKEN) {
-        try {
-          const me = await fetch("/api/auth/me", { headers: { Authorization: "Bearer " + TOKEN } });
-          const md = await me.json();
-          if (md.ok) {
-            PROFILE = md.user;
-            applyAuthState();
-            await loadOrders();
-            return;
+      document.getElementById("giftsList").innerHTML = (d.gifts && d.gifts.length)
+        ? d.gifts.map(g => `<div class="item-box"><div class="item-top"><span style="color:var(--gold);">${g.title}</span><span>${g.validity || "Actif"}</span></div><div>Clé / Code : <strong>${g.code}</strong></div></div>`).join("")
+        : `<div class="brand-sub">Aucun cadeau disponible.</div>`;
+      renderReviews(d.reviews, d.totalStars, d.totalReviews);
+
+      if (d.googleClientId) {
+        const s = document.createElement("script");
+        s.src = "https://accounts.google.com/gsi/client";
+        s.async = true; s.defer = true;
+        s.onload = () => {
+          if (window.google && window.google.accounts && window.google.accounts.id) {
+            window.google.accounts.id.initialize({ client_id: d.googleClientId, callback: handleGoogleCredentialResponse });
+            window.google.accounts.id.renderButton(document.getElementById("googleBtnWrap"), { theme: "filled_black", size: "large", text: "continue_with" });
           }
-        } catch (_) {}
+        };
+        document.body.appendChild(s);
       }
-      applyAuthState();
-    })();
+
+      if (TOKEN) {
+        const me = await fetch("/api/auth/me", { headers: { Authorization: "Bearer " + TOKEN } });
+        const md = await me.json();
+        if (md.ok) { USER = md.user; renderAuth(); await loadOrders(); return; }
+      }
+      renderAuth();
+    }
+
+    document.getElementById("refreshOrdersBtn").onclick = loadOrders;
+    initApp();
   </script>
 </body>
 </html>
