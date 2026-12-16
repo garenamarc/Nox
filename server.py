@@ -41,6 +41,7 @@ DEFAULT_VPN_LINK = "https://t.me/Kaizen_sensi"
 DEFAULT_PANEL_LINK = "https://t.me/Kaizen_sensi"
 DEFAULT_VIDEO_LINK = "https://t.me/Kaizen_sensi"
 DEFAULT_INSTRUCTIONS = "Suivez la vidéo d'installation et activez votre accès avec attention."
+DAILY_BACKUP_SECONDS = 86400
 
 BASE_DIR = Path(__file__).parent
 DB_PATH = BASE_DIR / "shadow_pass.db"
@@ -60,6 +61,7 @@ dp = Dispatcher()
 
 ADMIN_WIZARDS: dict[int, dict] = {}
 PENDING_PANEL_KEY: dict[int, dict] = {}
+PENDING_RESTORE_ADMIN: set[int] = set()
 REVIEW_SPAM_GUARD: dict[str, int] = {}
 
 OFFICIAL_CATALOG = [
@@ -362,6 +364,165 @@ def admin_reply_keyboard() -> ReplyKeyboardMarkup:
         resize_keyboard=True,
         is_persistent=True,
     )
+
+
+def save_restore_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text="📤 Export", callback_data="bkp:export"),
+                InlineKeyboardButton(text="📥 Restore", callback_data="bkp:restore"),
+            ]
+        ]
+    )
+
+
+async def build_full_backup_dict() -> dict:
+    return {
+        "exported_at": int(time.time()),
+        "users": await db_fetchall("SELECT * FROM users"),
+        "orders": await db_fetchall("SELECT * FROM orders"),
+        "notifications": await db_fetchall("SELECT * FROM notifications"),
+        "gifts": await db_fetchall("SELECT * FROM gifts"),
+        "reviews": await db_fetchall("SELECT * FROM reviews"),
+        "site_config": await db_fetchall("SELECT * FROM site_config"),
+    }
+
+
+async def restore_full_backup_dict(raw: dict) -> tuple[int, int, int, int]:
+    if not isinstance(raw, dict):
+        raise ValueError("Format de sauvegarde invalide.")
+
+    for c in raw.get("site_config", []):
+        k = str(c.get("key") or "").strip()
+        if k:
+            await set_cfg(k, str(c.get("value") or ""))
+
+    users_count = 0
+    for u in raw.get("users", []):
+        email = str(u.get("email") or "").strip().lower()
+        name = str(u.get("name") or "").strip()
+        token = str(u.get("token") or "").strip() or secrets.token_urlsafe(24)
+        pw_hash = str(u.get("password_hash") or "").strip() or hash_password(secrets.token_hex(8))
+        provider = str(u.get("provider") or "email").strip()
+        created_at = int(u.get("created_at") or time.time())
+        if email and name:
+            existing = await db_fetchrow("SELECT id FROM users WHERE email = ?", (email,))
+            if existing:
+                await db_execute("UPDATE users SET name = ? WHERE id = ?", (name, existing["id"]))
+            else:
+                await db_execute(
+                    "INSERT INTO users (email, name, password_hash, provider, token, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                    (email, name, pw_hash, provider, token, created_at),
+                )
+            users_count += 1
+
+    email_to_uid = {
+        str(r["email"]).strip().lower(): int(r["id"])
+        for r in await db_fetchall("SELECT id, email FROM users")
+    }
+    old_uid_to_email = {
+        int(u["id"]): str(u.get("email") or "").strip().lower()
+        for u in raw.get("users", [])
+        if u.get("id") is not None and u.get("email")
+    }
+
+    orders_count = 0
+    for o in raw.get("orders", []):
+        em = old_uid_to_email.get(int(o.get("user_id") or 0))
+        uid = email_to_uid.get(em) if em else None
+        if not uid:
+            continue
+        transcode = str(o.get("transcode") or "")
+        if await db_fetchrow("SELECT id FROM orders WHERE user_id = ? AND transcode = ?", (uid, transcode)):
+            continue
+        await db_execute(
+            """
+            INSERT INTO orders (user_id, client_name, phone, summary, items_json, total_htg, profit_htg, supplier_htg, transcode, proof_path, status, delivered_once, delivery_json, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                uid,
+                str(o.get("client_name") or ""),
+                str(o.get("phone") or ""),
+                str(o.get("summary") or ""),
+                str(o.get("items_json") or "[]"),
+                float(o.get("total_htg") or 0),
+                float(o.get("profit_htg") or 0),
+                float(o.get("supplier_htg") or 0),
+                transcode,
+                str(o.get("proof_path") or ""),
+                str(o.get("status") or "En attente"),
+                int(o.get("delivered_once") or 0),
+                str(o.get("delivery_json") or ""),
+                int(o.get("created_at") or time.time()),
+            ),
+        )
+        orders_count += 1
+
+    gifts_count = 0
+    existing_gifts = {(str(g["title"]), str(g["code"])) for g in await db_fetchall("SELECT title, code FROM gifts")}
+    for g in raw.get("gifts", []):
+        title = str(g.get("title") or "").strip()
+        code = str(g.get("code") or "").strip()
+        if title and code and (title, code) not in existing_gifts:
+            await db_execute(
+                "INSERT INTO gifts (title, code, validity, created_at) VALUES (?, ?, ?, ?)",
+                (title, code, str(g.get("validity") or "Actif"), int(g.get("created_at") or time.time())),
+            )
+            existing_gifts.add((title, code))
+            gifts_count += 1
+
+    reviews_count = 0
+    existing_reviews = {(str(r["author"]), str(r["comment"])) for r in await db_fetchall("SELECT author, comment FROM reviews")}
+    for rv in raw.get("reviews", []):
+        author = str(rv.get("author") or "").strip()
+        comment = str(rv.get("comment") or "").strip()
+        if author and comment and (author, comment) not in existing_reviews:
+            await db_execute(
+                "INSERT INTO reviews (author, stars, comment, approved, created_at) VALUES (?, ?, ?, ?, ?)",
+                (author, max(1, min(5, int(rv.get("stars") or 5))), comment, int(rv.get("approved") if rv.get("approved") is not None else 1), int(rv.get("created_at") or time.time())),
+            )
+            existing_reviews.add((author, comment))
+            reviews_count += 1
+
+    return users_count, orders_count, gifts_count, reviews_count
+
+
+async def run_export_and_send(chat_id: int, label: str = "📤 Export SHADOW PASS"):
+    if not bot:
+        return
+    data = await build_full_backup_dict()
+    raw = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
+    doc = BufferedInputFile(raw, filename="shadow_pass_backup.json")
+    caption = (
+        f"{label}\n"
+        f"• Utilisateurs : {len(data.get('users', []))}\n"
+        f"• Commandes : {len(data.get('orders', []))}\n"
+        f"• Cadeaux : {len(data.get('gifts', []))}\n"
+        f"• Avis : {len(data.get('reviews', []))}"
+    )
+    await bot.send_document(chat_id=chat_id, document=doc, caption=caption, reply_markup=admin_reply_keyboard())
+
+
+async def auto_daily_backup_worker():
+    while True:
+        try:
+            await asyncio.sleep(60)
+            if not bot or await get_cfg("auto_backup_daily", "off") != "on":
+                continue
+            adm = get_authorized_admin()
+            if not adm:
+                continue
+            now = int(time.time())
+            last_ts = int(await get_cfg("last_backup_at", "0") or "0")
+            if now - last_ts >= DAILY_BACKUP_SECONDS:
+                await set_cfg("last_backup_at", str(now))
+                await run_export_and_send(int(adm), "🕒 Sauvegarde automatique (24h)")
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            log.warning("Erreur boucle sauvegarde auto : %s", exc)
 
 
 def build_delivery_obj(kind: str, order_id: int, duration: str, main_link: str, video_link: str, instructions: str, panel_key: str = "") -> dict:
@@ -706,7 +867,6 @@ async def api_create_review(request: web.Request):
     return web.json_response({"ok": True, "reviews": rev_formatted, "totalStars": sum(int(r["stars"]) for r in reviews), "totalReviews": len(reviews)})
 
 
-# ───────────────────────────── Bot Telegram Admin ─────────────────────────────
 @dp.message(CommandStart())
 @dp.message(Command("menu"))
 async def cmd_menu(message: Message):
@@ -782,6 +942,26 @@ async def build_finances_report() -> str:
     )
 
 
+@dp.callback_query(F.data.startswith("bkp:"))
+async def cb_backup_actions(callback: CallbackQuery):
+    if not is_admin(callback.message.chat.id):
+        await callback.answer("Accès refusé.", show_alert=True)
+        return
+    cid = callback.message.chat.id
+    action = callback.data.split(":", 1)[1]
+    await callback.answer()
+
+    if action == "export":
+        PENDING_RESTORE_ADMIN.discard(cid)
+        await run_export_and_send(cid, "📤 Export SHADOW PASS")
+    elif action == "restore":
+        PENDING_RESTORE_ADMIN.add(cid)
+        await callback.message.answer(
+            "📥 Envoie maintenant le fichier de sauvegarde ici dans Telegram pour lancer la restauration.",
+            reply_markup=admin_reply_keyboard(),
+        )
+
+
 @dp.callback_query(F.data.startswith("ord:"))
 async def cb_order_decision(callback: CallbackQuery):
     if not is_admin(callback.message.chat.id):
@@ -832,6 +1012,35 @@ async def cb_order_decision(callback: CallbackQuery):
         PENDING_PANEL_KEY[callback.message.chat.id] = {"order_id": order_id, "step": "key", "key": ""}
         await callback.answer("Approuvé — saisissez la Key du Panel.")
         await callback.message.answer(f"🔑 Commande Panel #{order_id} approuvée. Veuillez saisir la **Key du Panel** :")
+
+
+@dp.message(F.document)
+async def handle_backup_document(message: Message):
+    if not is_admin(message.chat.id):
+        return
+    cid = message.chat.id
+    if cid not in PENDING_RESTORE_ADMIN:
+        return
+    if not bot or not message.document:
+        return
+
+    PENDING_RESTORE_ADMIN.discard(cid)
+    try:
+        tg_file = await bot.get_file(message.document.file_id)
+        buf = await bot.download_file(tg_file.file_path)
+        content = buf.read().decode("utf-8", errors="replace")
+        parsed = json.loads(content)
+        u_c, o_c, g_c, r_c = await restore_full_backup_dict(parsed)
+        await message.answer(
+            f"✅ Restauration terminée !\n"
+            f"• Utilisateurs : {u_c}\n"
+            f"• Commandes : {o_c}\n"
+            f"• Cadeaux : {g_c}\n"
+            f"• Avis : {r_c}",
+            reply_markup=admin_reply_keyboard(),
+        )
+    except Exception as exc:
+        await message.answer(f"❌ Erreur lors de la restauration : {exc}", reply_markup=admin_reply_keyboard())
 
 
 @dp.message()
@@ -936,15 +1145,7 @@ async def handle_admin_messages(message: Message):
         lines = [f"• #{r['id']} {r['client_name']} (+509 {r['phone']}) — {r['summary']} ({float(r['total_htg']):.0f} HTG) [{r['transcode']}] → {r['status']}" for r in rows]
         await message.answer("📦 Commandes récentes :\n" + ("\n".join(lines) or "Aucune"), reply_markup=admin_reply_keyboard())
     elif txt == "💾 Sauvegarde":
-        payload = {
-            "users": await db_fetchall("SELECT id, email, name, provider, created_at FROM users"),
-            "orders": await db_fetchall("SELECT * FROM orders"),
-            "gifts": await db_fetchall("SELECT * FROM gifts"),
-            "reviews": await db_fetchall("SELECT * FROM reviews"),
-            "site_config": await db_fetchall("SELECT * FROM site_config"),
-        }
-        doc = BufferedInputFile(json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8"), filename="shadow_pass_backup.json")
-        await message.answer_document(document=doc, caption="💾 Sauvegarde JSON SHADOW PASS", reply_markup=admin_reply_keyboard())
+        await message.answer("💾 Choisis une action de sauvegarde :", reply_markup=save_restore_kb())
 
 
 async def run_bot():
@@ -979,6 +1180,7 @@ async def main():
     await runner.setup()
     await web.TCPSite(runner, "0.0.0.0", PORT).start()
     log.info("SHADOW PASS démarré sur le port %s", PORT)
+    asyncio.create_task(auto_daily_backup_worker())
     await run_bot()
 
 
