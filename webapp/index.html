@@ -3,518 +3,565 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SHADOW PASS — Pass VPN Android, iPhone & Émulateur</title>
+  <title>SHADOW PASS</title>
   <style>
     :root {
-      --bg-night: #071426;
-      --bg-sidereal: #102B50;
-      --accent-blue: #287BFF;
-      --accent-cyan: #63D8FF;
-      --glass-white: rgba(255, 255, 255, 0.12);
-      --glass-border: rgba(255, 255, 255, 0.18);
-      --text-soft: #F4F8FF;
-      --text-muted: rgba(244, 248, 255, 0.72);
+      --bg: #07080b;
+      --card: #10131a;
+      --card-2: #171b25;
+      --gold: #f4c24e;
+      --gold-2: #c68d1e;
+      --text: #f6f3ea;
+      --muted: #a49e90;
+      --line: rgba(244, 194, 78, 0.24);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(99, 216, 255, 0.16), transparent 40%),
-        radial-gradient(circle at 85% 20%, rgba(40, 123, 255, 0.24), transparent 45%),
-        linear-gradient(160deg, var(--bg-night) 0%, var(--bg-sidereal) 100%);
-      color: var(--text-soft);
-      padding: 20px 16px 60px;
-      overflow-x: hidden;
-    }
-
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-    }
-
-    .glass {
-      background: var(--glass-white);
-      backdrop-filter: blur(22px) saturate(140%);
-      -webkit-backdrop-filter: blur(22px) saturate(140%);
-      border: 1px solid var(--glass-border);
-      border-radius: 22px;
-      box-shadow:
-        0 14px 36px rgba(0, 0, 0, 0.34),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px 12px 72px; }
+    .container { max-width: 980px; margin: 0 auto; }
 
     .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 18px 22px;
-      margin-bottom: 18px;
-      animation: fadeUp 0.45s ease both;
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      color: #07080b; font-weight: 900; display: grid; place-items: center;
+    }
+    .brand-name { font-size: 1.18rem; font-weight: 900; color: var(--gold); letter-spacing: 0.8px; }
+    .brand-sub { font-size: 0.8rem; color: var(--muted); }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--line);
+      border-radius: 10px; padding: 8px 12px; font-size: 0.84rem; font-weight: 700;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .pill-btn.gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #07080b; border-color: var(--gold);
+    }
+    .bell-badge {
+      background: var(--gold); color: #07080b; border-radius: 999px;
+      padding: 1px 6px; font-size: 0.74rem; font-weight: 900;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .nav-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
+    .nav-tab {
+      background: var(--card); color: var(--text); border: 1px solid var(--line);
+      border-radius: 10px; padding: 10px 14px; font-size: 0.84rem; font-weight: 800;
+      cursor: pointer; white-space: nowrap;
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #07080b; border-color: var(--gold);
     }
 
-    .brand-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: var(--bg-night);
-      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
-      box-shadow: 0 0 22px rgba(99, 216, 255, 0.42);
+    .banner {
+      background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--gold);
+      border-radius: 12px; padding: 11px 14px; margin-bottom: 14px; font-size: 0.88rem;
     }
 
-    .brand-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-    }
+    .page { display: none; }
+    .page.active { display: block; }
 
-    .brand-sub {
-      font-size: 0.85rem;
-      color: var(--text-muted);
+    .cat-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .cat-btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--line);
+      border-radius: 10px; padding: 10px 16px; font-size: 0.86rem; font-weight: 800; cursor: pointer;
     }
-
-    .announcement {
-      padding: 12px 18px;
-      margin-bottom: 22px;
-      font-size: 0.92rem;
-      color: var(--text-soft);
-      border-left: 3px solid var(--accent-cyan);
-      animation: fadeUp 0.55s ease both;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 22px;
-    }
-
-    .tab-btn {
-      padding: 11px 18px;
-      border-radius: 14px;
-      border: 1px solid var(--glass-border);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-soft);
-      font-weight: 600;
-      font-size: 0.92rem;
-      cursor: pointer;
-      transition: all 0.22s ease;
-    }
-
-    .tab-btn.active,
-    .tab-btn:hover {
-      background: linear-gradient(135deg, rgba(40, 123, 255, 0.45), rgba(99, 216, 255, 0.25));
-      border-color: var(--accent-cyan);
-      box-shadow: 0 0 18px rgba(99, 216, 255, 0.25);
-    }
+    .cat-btn.active { background: var(--gold); color: #07080b; }
 
     .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 16px;
-      margin-bottom: 26px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 12px; margin-bottom: 16px;
     }
-
-    .plan-card {
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-      animation: floatCard 6s ease-in-out infinite;
+    .offer-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
     }
+    .offer-cat { font-size: 0.72rem; font-weight: 800; color: var(--gold); text-transform: uppercase; }
+    .offer-title { font-size: 1.05rem; font-weight: 800; margin-top: 3px; }
+    .offer-dur { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .offer-price { font-size: 1.35rem; font-weight: 900; color: var(--gold); margin-top: 6px; }
 
-    .plan-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(99, 216, 255, 0.55);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42), 0 0 24px rgba(40, 123, 255, 0.22);
-    }
-
-    .plan-cat {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--accent-cyan);
-      font-weight: 700;
-    }
-
-    .plan-duration {
-      font-size: 1.35rem;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .plan-price {
-      font-size: 1.55rem;
-      font-weight: 800;
-      color: var(--text-soft);
-      margin-top: 8px;
-    }
-
-    .btn-primary {
-      width: 100%;
-      padding: 12px 16px;
-      border: none;
-      border-radius: 14px;
-      font-weight: 700;
-      font-size: 0.94rem;
-      color: var(--text-soft);
-      background: linear-gradient(135deg, var(--accent-blue), #1659d8);
-      box-shadow: 0 8px 20px rgba(40, 123, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-      cursor: pointer;
-      transition: transform 0.18s ease, filter 0.18s ease;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.08);
-    }
-
-    .split {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 18px;
+    .btn-gold {
+      width: 100%; padding: 10px 14px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      color: #07080b; font-weight: 800; font-size: 0.88rem; cursor: pointer;
     }
 
     .panel {
-      padding: 22px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 16px; margin-bottom: 14px;
     }
-
-    .panel h2 {
-      font-size: 1.1rem;
-      margin-bottom: 12px;
-      color: var(--accent-cyan);
-    }
-
+    .panel h2 { font-size: 1.02rem; color: var(--gold); margin-bottom: 10px; }
     .natcash-box {
-      padding: 14px 16px;
-      border-radius: 14px;
-      background: rgba(16, 43, 80, 0.72);
-      border: 1px solid rgba(99, 216, 255, 0.3);
-      margin-bottom: 14px;
-      font-size: 0.92rem;
-      line-height: 1.5;
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 10px;
+      padding: 11px 13px; margin-bottom: 12px; font-size: 0.88rem; line-height: 1.45;
     }
+    .cart-box {
+      background: var(--card-2); border: 1px solid var(--gold); border-radius: 10px;
+      padding: 11px 13px; margin-bottom: 12px; font-size: 0.88rem;
+    }
+    .field { margin-bottom: 10px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 0.9rem;
+    }
+    .msg { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 0.86rem; display: none; }
+    .msg.ok { display: block; background: rgba(244,194,78,0.14); border: 1px solid var(--gold); color: var(--gold); }
+    .msg.err { display: block; background: rgba(220,60,60,0.18); border: 1px solid #e05252; color: #ffb4b4; }
 
-    .field {
-      margin-bottom: 12px;
+    .item-box {
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 10px;
+      padding: 11px 12px; margin-bottom: 10px; font-size: 0.86rem;
     }
+    .item-top { display: flex; justify-content: space-between; font-weight: 800; margin-bottom: 4px; }
 
-    .field label {
-      display: block;
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      margin-bottom: 5px;
+    .stars-counter-box {
+      background: var(--card-2); border: 1px solid var(--gold); border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
     }
+    .star-picker { display: flex; gap: 6px; margin-bottom: 10px; }
+    .star-btn {
+      background: var(--card-2); border: 1px solid var(--line); color: var(--muted);
+      border-radius: 8px; padding: 8px 11px; font-size: 1rem; cursor: pointer; font-weight: 800;
+    }
+    .star-btn.active { background: var(--gold); color: #07080b; border-color: var(--gold); }
 
-    .field input,
-    .field select {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--glass-border);
-      background: rgba(7, 20, 38, 0.65);
-      color: var(--text-soft);
-      font-size: 0.95rem;
-      outline: none;
+    .footer-note {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 14px 16px; margin-top: 20px; font-size: 0.84rem; color: var(--muted); line-height: 1.5;
     }
+    .footer-note strong { color: var(--gold); }
 
-    .field input:focus,
-    .field select:focus {
-      border-color: var(--accent-cyan);
+    .notif-dropdown {
+      display: none; background: var(--card); border: 1px solid var(--gold);
+      border-radius: 14px; padding: 14px; margin-bottom: 14px;
     }
-
-    .msg {
-      margin-top: 12px;
-      padding: 11px 14px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      display: none;
-    }
-
-    .msg.ok {
-      display: block;
-      background: rgba(99, 216, 255, 0.16);
-      border: 1px solid var(--accent-cyan);
-      color: var(--text-soft);
-    }
-
-    .msg.err {
-      display: block;
-      background: rgba(255, 90, 110, 0.18);
-      border: 1px solid rgba(255, 120, 140, 0.6);
-      color: #ffd6dc;
-    }
-
-    .order-item {
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      margin-bottom: 10px;
-      font-size: 0.88rem;
-    }
-
-    .order-top {
-      display: flex;
-      justify-content: space-between;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .status-pill {
-      color: var(--accent-cyan);
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes floatCard {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-3px); }
-    }
+    .notif-dropdown.open { display: block; }
   </style>
 </head>
 <body>
   <div class="container">
-    <header class="topbar glass">
+    <div class="topbar">
       <div class="brand">
-        <div class="brand-badge">SP</div>
+        <div class="logo">SP</div>
         <div>
-          <div class="brand-title">SHADOW PASS</div>
-          <div class="brand-sub">Pass VPN · Android, iPhone & Émulateur</div>
+          <div class="brand-name">SHADOW PASS</div>
+          <div class="brand-sub" id="clientStatus">Espace Client</div>
         </div>
       </div>
-      <div id="clientBadge" class="brand-sub">Espace Client : non connecté</div>
-    </header>
+      <div class="top-actions">
+        <button type="button" class="pill-btn" id="bellBtn">
+          🔔 <span class="bell-badge" id="bellCount">0</span>
+        </button>
+        <a class="pill-btn gold" id="tgTopLink" href="https://t.me/Kaizen_sensi" target="_blank">Telegram</a>
+      </div>
+    </div>
 
-    <div id="announcementBox" class="announcement glass">Chargement...</div>
+    <div id="notifPanel" class="notif-dropdown">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="color:var(--gold);">🔔 Clé de notification</strong>
+        <button type="button" class="pill-btn" id="closeBellBtn">Fermer</button>
+      </div>
+      <div id="notifList" class="brand-sub">Aucune notification pour le moment.</div>
+    </div>
 
-    <div id="categoryTabs" class="tabs"></div>
-    <div id="plansGrid" class="grid"></div>
+    <div class="nav-tabs">
+      <button type="button" class="nav-tab active" data-page="accueil">ACCUEIL</button>
+      <button type="button" class="nav-tab" data-page="commandes">COMMANDES</button>
+      <button type="button" class="nav-tab" data-page="cadeau">CADEAU PASS</button>
+      <button type="button" class="nav-tab" data-page="avis">AVIS</button>
+      <button type="button" class="nav-tab" data-page="support">SUPPORT</button>
+    </div>
 
-    <div class="split">
-      <section class="panel glass">
-        <h2>Commander via NatCash</h2>
-        <div class="natcash-box">
-          Envoyez le montant exact sur le numéro NatCash officiel : <strong>+509 56466804</strong><br />
-          Indiquez ensuite votre transcode pour validation manuelle.
+    <div id="announcementBar" class="banner">Chargement...</div>
+
+    <!-- PAGE ACCUEIL -->
+    <section id="page-accueil" class="page active">
+      <div id="catTabs" class="cat-tabs"></div>
+      <div id="offersGrid" class="grid"></div>
+
+      <div class="panel">
+        <h2>Panier & Commande NatCash</h2>
+        <div id="cartSummary" class="cart-box">
+          Panier : sélectionnez un <strong>VPN</strong> (Permanent) ou un <strong>PANEL</strong> (choisissez votre durée).
         </div>
-
+        <div class="natcash-box">
+          Numéro NatCash officiel : <strong>+509 56466804</strong><br />
+          Envoyez le montant exact, puis entrez votre transcode et votre capture d'écran.
+        </div>
         <form id="orderForm">
           <div class="field">
-            <label for="clientName">Nom complet</label>
-            <input id="clientName" type="text" placeholder="Ex : Jean Baptiste" required />
+            <label for="cName">Nom du client</label>
+            <input id="cName" type="text" placeholder="Ex : Junior Pierre" required />
           </div>
           <div class="field">
-            <label for="clientPhone">Numéro NatCash (8 chiffres)</label>
-            <input id="clientPhone" type="text" placeholder="Ex : 56466804" required />
+            <label for="cPhone">Numéro NatCash (8 chiffres)</label>
+            <input id="cPhone" type="text" placeholder="Ex : 56466804" required />
           </div>
           <div class="field">
-            <label for="orderCategory">Catégorie</label>
-            <select id="orderCategory"></select>
+            <label for="oCat">Catégorie (VPN ou PANEL)</label>
+            <select id="oCat"></select>
+          </div>
+          <div class="field" id="durationField">
+            <label for="oDur">Choisissez votre durée</label>
+            <select id="oDur"></select>
           </div>
           <div class="field">
-            <label for="orderDuration">Durée</label>
-            <select id="orderDuration"></select>
+            <label for="oCode">Transcode NatCash</label>
+            <input id="oCode" type="text" placeholder="Ex : TRX994812" required />
           </div>
           <div class="field">
-            <label for="orderTranscode">Transcode NatCash</label>
-            <input id="orderTranscode" type="text" placeholder="Ex : TX984512" required />
+            <label for="oProof">Capture d'écran du paiement (optionnel)</label>
+            <input id="oProof" type="file" accept="image/*" />
           </div>
-          <button type="submit" class="btn-primary">Envoyer la commande</button>
+          <button type="submit" class="btn-gold">Envoyer la commande</button>
         </form>
-        <div id="formMsg" class="msg"></div>
-      </section>
+        <div id="orderMsg" class="msg"></div>
+      </div>
+    </section>
 
-      <section class="panel glass">
-        <h2>Suivi de mes commandes</h2>
-        <p class="brand-sub" style="margin-bottom: 12px;">
-          Après une commande, votre session s'affiche ici avec le statut et les infos de livraison dès validation.
+    <!-- PAGE COMMANDES -->
+    <section id="page-commandes" class="page">
+      <div class="panel">
+        <h2>Mes commandes & livraisons</h2>
+        <button type="button" class="pill-btn" id="refreshOrdersBtn" style="margin-bottom:10px;">Actualiser</button>
+        <div id="ordersContainer"><div class="brand-sub">Aucune commande pour l'instant.</div></div>
+      </div>
+    </section>
+
+    <!-- PAGE CADEAU PASS -->
+    <section id="page-cadeau" class="page">
+      <div class="panel">
+        <h2>🎁 Cadeau Pass — VPN gratuits</h2>
+        <p class="brand-sub" style="margin-bottom:12px;">
+          Les accès VPN gratuits offerts par l'administrateur apparaissent ici.
         </p>
-        <button id="refreshOrdersBtn" type="button" class="tab-btn" style="margin-bottom: 12px;">Actualiser mes commandes</button>
-        <div id="ordersList"><div class="brand-sub">Aucune commande affichée pour l'instant.</div></div>
-      </section>
+        <div id="giftsContainer"></div>
+      </div>
+    </section>
+
+    <!-- PAGE AVIS -->
+    <section id="page-avis" class="page">
+      <div class="stars-counter-box">
+        <div>
+          <div style="font-size:0.8rem;color:var(--muted);">Compteur d'étoiles clients</div>
+          <div id="starsSummary" style="font-size:1.15rem;font-weight:900;color:var(--gold);">★ 0 étoile (0 avis)</div>
+        </div>
+        <div style="font-size:1rem;font-weight:800;color:var(--gold);">★★★★★</div>
+      </div>
+
+      <div class="panel">
+        <h2>Laisser un avis</h2>
+        <div class="star-picker" id="starPicker">
+          <button type="button" class="star-btn" data-val="1">1 ★</button>
+          <button type="button" class="star-btn" data-val="2">2 ★</button>
+          <button type="button" class="star-btn" data-val="3">3 ★</button>
+          <button type="button" class="star-btn" data-val="4">4 ★</button>
+          <button type="button" class="star-btn active" data-val="5">5 ★</button>
+        </div>
+        <form id="reviewForm">
+          <div class="field">
+            <label for="rAuthor">Nom / Pseudo</label>
+            <input id="rAuthor" type="text" placeholder="Ex : ClientShadow" required />
+          </div>
+          <div class="field">
+            <label for="rComment">Commentaire</label>
+            <textarea id="rComment" rows="2" placeholder="Votre avis..." required></textarea>
+          </div>
+          <button type="submit" class="btn-gold">Publier l'avis</button>
+        </form>
+        <div id="reviewMsg" class="msg"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Avis des clients</h2>
+        <div id="reviewsList"></div>
+      </div>
+    </section>
+
+    <!-- PAGE SUPPORT -->
+    <section id="page-support" class="page">
+      <div class="panel">
+        <h2>Support SHADOW PASS</h2>
+        <p class="brand-sub" style="margin-bottom:12px;">
+          Contactez l'administrateur sur Telegram pour toute question ou validation de paiement NatCash (+509 56466804).
+        </p>
+        <a class="pill-btn gold" id="supportTgBtn" href="https://t.me/Kaizen_sensi" target="_blank">Contacter l'admin sur Telegram (@Kaizen_sensi)</a>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      <strong>SHADOW PASS</strong> — Les personnes qui achètent les VPN, VPN Pro et VPN VIP Pro sont invitées via le lien spécial pour recevoir les panels spéciaux.
     </div>
   </div>
 
   <script>
     let CATALOG = [];
-    let ACTIVE_CATEGORY = "PASS ANDROID";
-    let CLIENT_TOKEN = localStorage.getItem("sp_token") || "";
+    let ACTIVE_CAT = "VPN";
+    let SELECTED_STARS = 5;
+    let TOKEN = localStorage.getItem("sp_token") || "";
 
-    function setMessage(text, isError = false) {
-      const el = document.getElementById("formMsg");
+    function showBoxMsg(id, text, isErr = false) {
+      const el = document.getElementById(id);
       el.textContent = text;
-      el.className = "msg " + (isError ? "err" : "ok");
+      el.className = "msg " + (isErr ? "err" : "ok");
     }
 
-    function populateSelectors(selectedCat = null, selectedDur = null) {
-      const catSel = document.getElementById("orderCategory");
-      const durSel = document.getElementById("orderDuration");
+    function switchPage(pageName) {
+      document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.page === pageName));
+      document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + pageName));
+    }
 
-      catSel.innerHTML = CATALOG.map(
-        c => `<option value="${c.category}">${c.category}</option>`
-      ).join("");
+    document.querySelectorAll(".nav-tab").forEach(tab => {
+      tab.onclick = () => switchPage(tab.dataset.page);
+    });
 
-      const targetCat = selectedCat || ACTIVE_CATEGORY || (CATALOG[0] && CATALOG[0].category) || "";
-      catSel.value = targetCat;
+    document.getElementById("bellBtn").onclick = () => {
+      document.getElementById("notifPanel").classList.toggle("open");
+    };
+    document.getElementById("closeBellBtn").onclick = () => {
+      document.getElementById("notifPanel").classList.remove("open");
+    };
 
-      const catObj = CATALOG.find(c => c.category === targetCat) || CATALOG[0];
-      const plans = catObj ? catObj.plans : [];
-      durSel.innerHTML = plans.map(
-        p => `<option value="${p.duration}">${p.duration} — ${Number(p.price_htg).toLocaleString("fr-FR")} HTG</option>`
-      ).join("");
+    document.querySelectorAll(".star-btn").forEach(btn => {
+      btn.onclick = () => {
+        SELECTED_STARS = Number(btn.dataset.val);
+        document.querySelectorAll(".star-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.val) <= SELECTED_STARS));
+      };
+    });
 
-      if (selectedDur && plans.some(p => p.duration === selectedDur)) {
-        durSel.value = selectedDur;
+    function updateCartBox() {
+      const cat = document.getElementById("oCat").value;
+      const dur = document.getElementById("oDur").value;
+      const cObj = CATALOG.find(c => c.category === cat);
+      const plan = cObj ? (cObj.plans.find(p => p.duration === dur) || cObj.plans[0]) : null;
+      if (!plan) return;
+      const label = plan.label || plan.duration;
+      const durText = cat === "VPN" ? "Permanent" : plan.duration;
+      document.getElementById("cartSummary").innerHTML =
+        `Ajouté au panier : <strong>${cat}</strong> — ${label} (${durText}) · <strong>${Number(plan.price_htg).toLocaleString("fr-FR")} HTG</strong>`;
+    }
+
+    function fillOrderSelects(catName = null, durName = null) {
+      const catSel = document.getElementById("oCat");
+      const durSel = document.getElementById("oDur");
+      const durField = document.getElementById("durationField");
+
+      catSel.innerHTML = CATALOG.map(c => `<option value="${c.category}">${c.category}</option>`).join("");
+      const chosenCat = catName || ACTIVE_CAT || (CATALOG[0] && CATALOG[0].category) || "VPN";
+      catSel.value = chosenCat;
+
+      const cObj = CATALOG.find(c => c.category === chosenCat) || CATALOG[0];
+      const plans = cObj ? cObj.plans : [];
+
+      if (chosenCat === "VPN") {
+        durSel.innerHTML = plans.map(p =>
+          `<option value="${p.duration}">${p.label || p.duration} — Permanent (${Number(p.price_htg).toLocaleString("fr-FR")} HTG)</option>`
+        ).join("");
+        durField.style.display = "none";
+      } else {
+        durField.style.display = "block";
+        durSel.innerHTML = plans.map(p =>
+          `<option value="${p.duration}">Choisissez votre durée : ${p.duration} — ${Number(p.price_htg).toLocaleString("fr-FR")} HTG</option>`
+        ).join("");
+        if (durName && plans.some(p => p.duration === durName)) {
+          durSel.value = durName;
+        }
       }
+      updateCartBox();
     }
 
-    function renderTabsAndPlans() {
-      const tabsEl = document.getElementById("categoryTabs");
-      const gridEl = document.getElementById("plansGrid");
+    function renderCatalog() {
+      const catTabs = document.getElementById("catTabs");
+      const grid = document.getElementById("offersGrid");
 
-      tabsEl.innerHTML = CATALOG.map(c => {
-        const active = c.category === ACTIVE_CATEGORY ? "active" : "";
-        return `<button type="button" class="tab-btn ${active}" data-cat="${c.category}">${c.category}</button>`;
+      catTabs.innerHTML = CATALOG.map(c =>
+        `<button type="button" class="cat-btn ${c.category === ACTIVE_CAT ? "active" : ""}" data-cat="${c.category}">${c.category}</button>`
+      ).join("");
+
+      catTabs.querySelectorAll(".cat-btn").forEach(b => {
+        b.onclick = () => {
+          ACTIVE_CAT = b.dataset.cat;
+          renderCatalog();
+          fillOrderSelects(ACTIVE_CAT);
+        };
+      });
+
+      const cObj = CATALOG.find(c => c.category === ACTIVE_CAT) || CATALOG[0];
+      if (!cObj) return;
+
+      grid.innerHTML = cObj.plans.map(p => {
+        const durLine = cObj.category === "VPN" ? "Permanent" : `Durée : ${p.duration}`;
+        return `
+          <div class="offer-card">
+            <div>
+              <div class="offer-cat">${cObj.category}</div>
+              <div class="offer-title">${p.label || p.duration}</div>
+              <div class="offer-dur">${durLine}</div>
+              <div class="offer-price">${Number(p.price_htg).toLocaleString("fr-FR")} HTG</div>
+            </div>
+            <button type="button" class="btn-gold pick-offer" data-cat="${cObj.category}" data-dur="${p.duration}">Ajouter au panier</button>
+          </div>
+        `;
       }).join("");
 
-      tabsEl.querySelectorAll("button").forEach(btn => {
-        btn.addEventListener("click", () => {
-          ACTIVE_CATEGORY = btn.dataset.cat;
-          renderTabsAndPlans();
-          populateSelectors(ACTIVE_CATEGORY);
-        });
-      });
-
-      const currentCat = CATALOG.find(c => c.category === ACTIVE_CATEGORY) || CATALOG[0];
-      if (!currentCat) return;
-
-      gridEl.innerHTML = currentCat.plans.map((p, idx) => `
-        <article class="plan-card glass" style="animation-delay: ${idx * 0.25}s;">
-          <div>
-            <div class="plan-cat">${currentCat.category}</div>
-            <div class="plan-duration">${p.duration}</div>
-            <div class="plan-price">${Number(p.price_htg).toLocaleString("fr-FR")} HTG</div>
-          </div>
-          <button type="button" class="btn-primary select-plan-btn" data-cat="${currentCat.category}" data-dur="${p.duration}">
-            Choisir ${p.duration}
-          </button>
-        </article>
-      `).join("");
-
-      gridEl.querySelectorAll(".select-plan-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          ACTIVE_CATEGORY = btn.dataset.cat;
-          renderTabsAndPlans();
-          populateSelectors(btn.dataset.cat, btn.dataset.dur);
-          document.getElementById("orderTranscode").focus();
-          setMessage(`Offre sélectionnée : ${btn.dataset.cat} (${btn.dataset.dur}).`);
-        });
+      grid.querySelectorAll(".pick-offer").forEach(b => {
+        b.onclick = () => {
+          ACTIVE_CAT = b.dataset.cat;
+          renderCatalog();
+          fillOrderSelects(b.dataset.cat, b.dataset.dur);
+          showBoxMsg("orderMsg", `Ajouté au panier : ${b.dataset.cat} (${b.dataset.dur}). Remplissez vos infos NatCash ci-dessous.`);
+        };
       });
     }
 
-    async function loadCatalog() {
-      const res = await fetch("/api/catalog");
-      const data = await res.json();
-      CATALOG = data.catalog || [];
-      document.getElementById("announcementBox").textContent = data.announcement || "SHADOW PASS";
-      if (CATALOG.length && !CATALOG.some(c => c.category === ACTIVE_CATEGORY)) {
-        ACTIVE_CATEGORY = CATALOG[0].category;
-      }
-      renderTabsAndPlans();
-      populateSelectors(ACTIVE_CATEGORY);
-    }
-
-    async function loadClientOrders() {
-      if (!CLIENT_TOKEN) return;
-      const res = await fetch("/api/client/orders", {
-        headers: { Authorization: "Bearer " + CLIENT_TOKEN }
-      });
-      const data = await res.json();
-      if (!data.ok) return;
-
-      document.getElementById("clientBadge").textContent =
-        `${data.client.name} (${data.client.phone}) · Bonus : ${Number(data.client.bonus_htg).toLocaleString("fr-FR")} HTG`;
-
-      const listEl = document.getElementById("ordersList");
-      if (!data.orders.length) {
-        listEl.innerHTML = `<div class="brand-sub">Aucune commande enregistrée.</div>`;
+    function renderGifts(gifts) {
+      const box = document.getElementById("giftsContainer");
+      if (!gifts || !gifts.length) {
+        box.innerHTML = `<div class="brand-sub">Aucun cadeau pass disponible pour le moment.</div>`;
         return;
       }
-
-      listEl.innerHTML = data.orders.map(o => `
-        <div class="order-item">
-          <div class="order-top">
-            <span>#${o.id} · ${o.category} (${o.duration})</span>
-            <span class="status-pill">${o.status}</span>
-          </div>
-          <div class="brand-sub">${Number(o.price_htg).toLocaleString("fr-FR")} HTG · Transcode : ${o.transcode} · ${o.date}</div>
-          ${o.deliveryInfo ? `<div style="margin-top:6px;color:#63D8FF;">${o.deliveryInfo}</div>` : ""}
+      box.innerHTML = gifts.map(g => `
+        <div class="item-box">
+          <div class="item-top"><span style="color:var(--gold);">${g.title}</span><span>GRATUIT</span></div>
+          <div style="margin-top:4px;">${g.code_or_link}</div>
         </div>
       `).join("");
     }
 
-    document.getElementById("orderCategory").addEventListener("change", e => {
-      populateSelectors(e.target.value);
-    });
+    function renderReviews(reviews, totalStars) {
+      const count = reviews ? reviews.length : 0;
+      const sumStars = totalStars || 0;
+      const avg = count ? (sumStars / count).toFixed(1) : "0.0";
+      document.getElementById("starsSummary").textContent = `★ ${sumStars} étoile(s) · Moyenne ${avg}/5 (${count} avis)`;
 
-    document.getElementById("orderForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const payload = {
-        name: document.getElementById("clientName").value.trim(),
-        phone: document.getElementById("clientPhone").value.trim(),
-        category: document.getElementById("orderCategory").value,
-        duration: document.getElementById("orderDuration").value,
-        transcode: document.getElementById("orderTranscode").value.trim()
-      };
-
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (!data.ok) {
-        setMessage(data.error || "Erreur lors de l'envoi.", true);
+      const list = document.getElementById("reviewsList");
+      if (!count) {
+        list.innerHTML = `<div class="brand-sub">Aucun avis publié pour l'instant.</div>`;
         return;
       }
+      list.innerHTML = reviews.map(r => `
+        <div class="item-box">
+          <div class="item-top"><span>${r.author}</span><span style="color:var(--gold);">${"★".repeat(Number(r.stars))}</span></div>
+          <div>${r.comment}</div>
+          <div class="brand-sub" style="margin-top:4px;">${r.date}</div>
+        </div>
+      `).join("");
+    }
 
-      if (data.token) {
-        CLIENT_TOKEN = data.token;
-        localStorage.setItem("sp_token", CLIENT_TOKEN);
+    async function loadPublicData() {
+      const r = await fetch("/api/state");
+      const d = await r.json();
+      CATALOG = d.catalog || [];
+      document.getElementById("announcementBar").textContent = d.announcement || "SHADOW PASS";
+      const tgUrl = d.telegramUrl || "https://t.me/Kaizen_sensi";
+      document.getElementById("tgTopLink").href = tgUrl;
+      document.getElementById("supportTgBtn").href = tgUrl;
+      if (CATALOG.length && !CATALOG.some(c => c.category === ACTIVE_CAT)) ACTIVE_CAT = CATALOG[0].category;
+      renderCatalog();
+      fillOrderSelects(ACTIVE_CAT);
+      renderGifts(d.gifts || []);
+      renderReviews(d.reviews || [], d.totalStars || 0);
+    }
+
+    async function loadClientOrders() {
+      if (!TOKEN) return;
+      const r = await fetch("/api/client/orders", { headers: { Authorization: "Bearer " + TOKEN } });
+      const d = await r.json();
+      if (!d.ok) return;
+
+      document.getElementById("clientStatus").textContent = `${d.client.name} (${d.client.phone})`;
+      const orders = d.orders || [];
+
+      const notifs = orders.filter(o => o.status !== "En attente");
+      document.getElementById("bellCount").textContent = String(notifs.length);
+      document.getElementById("notifList").innerHTML = notifs.length
+        ? notifs.map(n => `
+            <div class="item-box">
+              <div class="item-top"><span>Commande #${n.id} (${n.category} — ${n.duration})</span><span style="color:var(--gold);">${n.status}</span></div>
+              ${n.deliveryLink ? `<div>Lien : <strong>${n.deliveryLink}</strong></div>` : ""}
+              ${n.videoLink ? `<div>Vidéo : <strong>${n.videoLink}</strong></div>` : ""}
+            </div>
+          `).join("")
+        : `<div class="brand-sub">Aucune notification de validation pour l'instant.</div>`;
+
+      const box = document.getElementById("ordersContainer");
+      if (!orders.length) {
+        box.innerHTML = `<div class="brand-sub">Aucune commande.</div>`;
+        return;
       }
-      document.getElementById("orderTranscode").value = "";
-      setMessage(`Commande #${data.orderId} envoyée (${data.status}). Validation en cours via NatCash +509 56466804.`);
-      await loadClientOrders();
-    });
+      box.innerHTML = orders.map(o => `
+        <div class="item-box">
+          <div class="item-top"><span>#${o.id} · ${o.category} — ${o.duration}</span><span style="color:var(--gold);">${o.status}</span></div>
+          <div class="brand-sub">${Number(o.price_htg).toLocaleString("fr-FR")} HTG · Transcode : ${o.transcode} · ${o.date}</div>
+          ${o.deliveryLink ? `<div style="margin-top:6px;color:var(--gold);">Lien VPN / Panel : ${o.deliveryLink}</div>` : ""}
+          ${o.videoLink ? `<div style="margin-top:4px;color:var(--gold);">Vidéo : ${o.videoLink}</div>` : ""}
+        </div>
+      `).join("");
+    }
 
-    document.getElementById("refreshOrdersBtn").addEventListener("click", loadClientOrders);
+    document.getElementById("oCat").onchange = e => fillOrderSelects(e.target.value);
+    document.getElementById("oDur").onchange = updateCartBox;
+
+    document.getElementById("orderForm").onsubmit = async e => {
+      e.preventDefault();
+      const fd = new FormData();
+      fd.append("name", document.getElementById("cName").value.trim());
+      fd.append("phone", document.getElementById("cPhone").value.trim());
+      fd.append("category", document.getElementById("oCat").value);
+      fd.append("duration", document.getElementById("oDur").value);
+      fd.append("transcode", document.getElementById("oCode").value.trim());
+      const fileInput = document.getElementById("oProof");
+      if (fileInput.files && fileInput.files[0]) {
+        fd.append("proof", fileInput.files[0]);
+      }
+
+      const r = await fetch("/api/orders", { method: "POST", body: fd });
+      const d = await r.json();
+      if (!d.ok) {
+        showBoxMsg("orderMsg", d.error || "Erreur d'envoi", true);
+        return;
+      }
+      if (d.token) {
+        TOKEN = d.token;
+        localStorage.setItem("sp_token", TOKEN);
+      }
+      document.getElementById("oCode").value = "";
+      fileInput.value = "";
+      showBoxMsg("orderMsg", `Commande #${d.orderId} envoyée. Vérification NatCash (+509 56466804) en cours.`);
+      await loadClientOrders();
+    };
+
+    document.getElementById("reviewForm").onsubmit = async e => {
+      e.preventDefault();
+      const r = await fetch("/api/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          author: document.getElementById("rAuthor").value.trim(),
+          stars: SELECTED_STARS,
+          comment: document.getElementById("rComment").value.trim()
+        })
+      });
+      const d = await r.json();
+      if (!d.ok) {
+        showBoxMsg("reviewMsg", d.error || "Erreur", true);
+        return;
+      }
+      document.getElementById("rComment").value = "";
+      showBoxMsg("reviewMsg", "Merci ! Votre avis et vos étoiles sont publiés.");
+      renderReviews(d.reviews, d.totalStars);
+    };
+
+    document.getElementById("refreshOrdersBtn").onclick = loadClientOrders;
 
     (async () => {
-      await loadCatalog();
+      await loadPublicData();
       await loadClientOrders();
     })();
   </script>
