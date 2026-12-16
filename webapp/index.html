@@ -102,7 +102,7 @@
     }
     .cart-box {
       background: var(--card-2); border: 1px solid var(--gold); border-radius: 10px;
-      padding: 11px 13px; margin-bottom: 12px; font-size: 0.88rem;
+      padding: 12px 14px; margin-bottom: 12px; font-size: 0.88rem; line-height: 1.5;
     }
     .field { margin-bottom: 10px; }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
@@ -178,21 +178,21 @@
       <button type="button" class="nav-tab" data-page="support">SUPPORT</button>
     </div>
 
-    <div id="announcementBar" class="banner">Chargement...</div>
+    <div id="announcementBar" class="banner">SHADOW PASS — VPN Permanent & Panels · NatCash +509 56466804.</div>
 
     <!-- PAGE ACCUEIL -->
     <section id="page-accueil" class="page active">
       <div id="catTabs" class="cat-tabs"></div>
       <div id="offersGrid" class="grid"></div>
 
-      <div class="panel">
+      <div class="panel" id="orderSection">
         <h2>Panier & Commande NatCash</h2>
         <div id="cartSummary" class="cart-box">
-          Panier : sélectionnez un <strong>VPN</strong> (Permanent) ou un <strong>PANEL</strong> (choisissez votre durée).
+          Panier : cliquez sur <strong>Ajouter au panier</strong> sur une offre ci-dessus pour voir les détails ici.
         </div>
         <div class="natcash-box">
           Numéro NatCash officiel : <strong>+509 56466804</strong><br />
-          Envoyez le montant exact, puis entrez votre transcode et votre capture d'écran.
+          Envoyez le montant exact, puis saisissez votre transcode et votre capture d'écran.
         </div>
         <form id="orderForm">
           <div class="field">
@@ -208,7 +208,7 @@
             <select id="oCat"></select>
           </div>
           <div class="field" id="durationField">
-            <label for="oDur">Choisissez votre durée</label>
+            <label for="oDur">Choisissez votre durée / Panel</label>
             <select id="oDur"></select>
           </div>
           <div class="field">
@@ -241,7 +241,7 @@
         <p class="brand-sub" style="margin-bottom:12px;">
           Les accès VPN gratuits offerts par l'administrateur apparaissent ici.
         </p>
-        <div id="giftsContainer"></div>
+        <div id="giftsContainer"><div class="brand-sub">Aucun cadeau pass disponible pour le moment.</div></div>
       </div>
     </section>
 
@@ -250,7 +250,7 @@
       <div class="stars-counter-box">
         <div>
           <div style="font-size:0.8rem;color:var(--muted);">Compteur d'étoiles clients</div>
-          <div id="starsSummary" style="font-size:1.15rem;font-weight:900;color:var(--gold);">★ 0 étoile (0 avis)</div>
+          <div id="starsSummary" style="font-size:1.15rem;font-weight:900;color:var(--gold);">★ 0 étoile · Moyenne 0.0/5 (0 avis)</div>
         </div>
         <div style="font-size:1rem;font-weight:800;color:var(--gold);">★★★★★</div>
       </div>
@@ -280,7 +280,7 @@
 
       <div class="panel">
         <h2>Avis des clients</h2>
-        <div id="reviewsList"></div>
+        <div id="reviewsList"><div class="brand-sub">Aucun avis publié pour l'instant.</div></div>
       </div>
     </section>
 
@@ -301,7 +301,36 @@
   </div>
 
   <script>
-    let CATALOG = [];
+    const FALLBACK_CATALOG = [
+      {
+        category: "VPN",
+        subtitle: "VPN — Accès Permanent",
+        plans: [
+          { id: "vpn_android_std", label: "VPN Standard Android", duration: "Permanent", price_htg: 405 },
+          { id: "vpn_iphone_std", label: "VPN Standard iPhone", duration: "Permanent", price_htg: 450 },
+          { id: "vpn_android_vip", label: "VPN VIP Pro Android", duration: "Permanent", price_htg: 600 },
+          { id: "vpn_iphone_vip", label: "VPN VIP Pro iPhone", duration: "Permanent", price_htg: 650 }
+        ]
+      },
+      {
+        category: "PANEL",
+        subtitle: "Panel Android & Panel iPhone — Choisissez votre durée",
+        plans: [
+          { id: "panel_android_1d", label: "Panel Android — 1 jour", duration: "1 jour", price_htg: 701 },
+          { id: "panel_iphone_1d", label: "Panel iPhone — 1 jour", duration: "1 jour", price_htg: 701 },
+          { id: "panel_android_2d", label: "Panel Android — 2 jours", duration: "2 jours", price_htg: 950 },
+          { id: "panel_iphone_2d", label: "Panel iPhone — 2 jours", duration: "2 jours", price_htg: 950 },
+          { id: "panel_android_7d", label: "Panel Android — 7 jours", duration: "7 jours", price_htg: 1178 },
+          { id: "panel_iphone_7d", label: "Panel iPhone — 7 jours", duration: "7 jours", price_htg: 1178 },
+          { id: "panel_android_1m", label: "Panel Android — 1 mois", duration: "1 mois", price_htg: 2244 },
+          { id: "panel_iphone_1m", label: "Panel iPhone — 1 mois", duration: "1 mois", price_htg: 2584 },
+          { id: "panel_android_perm", label: "Panel Android — Permanent", duration: "Permanent", price_htg: 14331 },
+          { id: "panel_iphone_perm", label: "Panel iPhone — Permanent", duration: "Permanent", price_htg: 14310 }
+        ]
+      }
+    ];
+
+    let CATALOG = FALLBACK_CATALOG;
     let ACTIVE_CAT = "VPN";
     let SELECTED_STARS = 5;
     let TOKEN = localStorage.getItem("sp_token") || "";
@@ -335,7 +364,7 @@
       };
     });
 
-    function updateCartBox() {
+    function updateCartBox(extraNote = "") {
       const cat = document.getElementById("oCat").value;
       const dur = document.getElementById("oDur").value;
       const cObj = CATALOG.find(c => c.category === cat);
@@ -344,16 +373,18 @@
       const label = plan.label || plan.duration;
       const durText = cat === "VPN" ? "Permanent" : plan.duration;
       document.getElementById("cartSummary").innerHTML =
-        `Ajouté au panier : <strong>${cat}</strong> — ${label} (${durText}) · <strong>${Number(plan.price_htg).toLocaleString("fr-FR")} HTG</strong>`;
+        `<div><strong>Panier actif :</strong> ${cat} — <strong>${label}</strong></div>` +
+        `<div><strong>Durée :</strong> ${durText} · <strong>Montant à envoyer (NatCash +509 56466804) :</strong> ${Number(plan.price_htg).toLocaleString("fr-FR")} HTG</div>` +
+        (extraNote ? `<div style="margin-top:4px;color:var(--gold);">${extraNote}</div>` : "");
     }
 
-    function fillOrderSelects(catName = null, durName = null) {
+    function fillOrderSelects(catName = null, durName = null, extraNote = "") {
       const catSel = document.getElementById("oCat");
       const durSel = document.getElementById("oDur");
       const durField = document.getElementById("durationField");
 
       catSel.innerHTML = CATALOG.map(c => `<option value="${c.category}">${c.category}</option>`).join("");
-      const chosenCat = catName || ACTIVE_CAT || (CATALOG[0] && CATALOG[0].category) || "VPN";
+      const chosenCat = catName || ACTIVE_CAT || "VPN";
       catSel.value = chosenCat;
 
       const cObj = CATALOG.find(c => c.category === chosenCat) || CATALOG[0];
@@ -367,13 +398,13 @@
       } else {
         durField.style.display = "block";
         durSel.innerHTML = plans.map(p =>
-          `<option value="${p.duration}">Choisissez votre durée : ${p.duration} — ${Number(p.price_htg).toLocaleString("fr-FR")} HTG</option>`
+          `<option value="${p.duration}">${p.label || p.duration} — ${Number(p.price_htg).toLocaleString("fr-FR")} HTG</option>`
         ).join("");
         if (durName && plans.some(p => p.duration === durName)) {
           durSel.value = durName;
         }
       }
-      updateCartBox();
+      updateCartBox(extraNote);
     }
 
     function renderCatalog() {
@@ -412,10 +443,14 @@
 
       grid.querySelectorAll(".pick-offer").forEach(b => {
         b.onclick = () => {
-          ACTIVE_CAT = b.dataset.cat;
+          const cat = b.dataset.cat;
+          const dur = b.dataset.dur;
+          ACTIVE_CAT = cat;
           renderCatalog();
-          fillOrderSelects(b.dataset.cat, b.dataset.dur);
-          showBoxMsg("orderMsg", `Ajouté au panier : ${b.dataset.cat} (${b.dataset.dur}). Remplissez vos infos NatCash ci-dessous.`);
+          fillOrderSelects(cat, dur, "Offre ajoutée au panier. Envoyez votre transcode et capture ci-dessous.");
+          showBoxMsg("orderMsg", `Ajouté au panier : ${cat} — ${dur}.`);
+          document.getElementById("orderSection").scrollIntoView({ behavior: "smooth" });
+          document.getElementById("oCode").focus();
         };
       });
     }
@@ -455,58 +490,69 @@
     }
 
     async function loadPublicData() {
-      const r = await fetch("/api/state");
-      const d = await r.json();
-      CATALOG = d.catalog || [];
-      document.getElementById("announcementBar").textContent = d.announcement || "SHADOW PASS";
-      const tgUrl = d.telegramUrl || "https://t.me/Kaizen_sensi";
-      document.getElementById("tgTopLink").href = tgUrl;
-      document.getElementById("supportTgBtn").href = tgUrl;
-      if (CATALOG.length && !CATALOG.some(c => c.category === ACTIVE_CAT)) ACTIVE_CAT = CATALOG[0].category;
       renderCatalog();
       fillOrderSelects(ACTIVE_CAT);
-      renderGifts(d.gifts || []);
-      renderReviews(d.reviews || [], d.totalStars || 0);
+      try {
+        const r = await fetch("/api/state");
+        if (!r.ok) return;
+        const d = await r.json();
+        if (Array.isArray(d.catalog) && d.catalog.length) {
+          CATALOG = d.catalog;
+        }
+        if (d.announcement) {
+          document.getElementById("announcementBar").textContent = d.announcement;
+        }
+        const tgUrl = d.telegramUrl || "https://t.me/Kaizen_sensi";
+        document.getElementById("tgTopLink").href = tgUrl;
+        document.getElementById("supportTgBtn").href = tgUrl;
+        if (!CATALOG.some(c => c.category === ACTIVE_CAT)) ACTIVE_CAT = CATALOG[0].category;
+        renderCatalog();
+        fillOrderSelects(ACTIVE_CAT);
+        renderGifts(d.gifts || []);
+        renderReviews(d.reviews || [], d.totalStars || 0);
+      } catch (_) {}
     }
 
     async function loadClientOrders() {
       if (!TOKEN) return;
-      const r = await fetch("/api/client/orders", { headers: { Authorization: "Bearer " + TOKEN } });
-      const d = await r.json();
-      if (!d.ok) return;
+      try {
+        const r = await fetch("/api/client/orders", { headers: { Authorization: "Bearer " + TOKEN } });
+        const d = await r.json();
+        if (!d.ok) return;
 
-      document.getElementById("clientStatus").textContent = `${d.client.name} (${d.client.phone})`;
-      const orders = d.orders || [];
+        document.getElementById("clientStatus").textContent = `${d.client.name} (${d.client.phone})`;
+        const orders = d.orders || [];
 
-      const notifs = orders.filter(o => o.status !== "En attente");
-      document.getElementById("bellCount").textContent = String(notifs.length);
-      document.getElementById("notifList").innerHTML = notifs.length
-        ? notifs.map(n => `
-            <div class="item-box">
-              <div class="item-top"><span>Commande #${n.id} (${n.category} — ${n.duration})</span><span style="color:var(--gold);">${n.status}</span></div>
-              ${n.deliveryLink ? `<div>Lien : <strong>${n.deliveryLink}</strong></div>` : ""}
-              ${n.videoLink ? `<div>Vidéo : <strong>${n.videoLink}</strong></div>` : ""}
-            </div>
-          `).join("")
-        : `<div class="brand-sub">Aucune notification de validation pour l'instant.</div>`;
+        const notifs = orders.filter(o => o.status !== "En attente");
+        document.getElementById("bellCount").textContent = String(notifs.length);
+        document.getElementById("notifList").innerHTML = notifs.length
+          ? notifs.map(n => `
+              <div class="item-box">
+                <div class="item-top"><span>Commande #${n.id} (${n.category} — ${n.duration})</span><span style="color:var(--gold);">${n.status}</span></div>
+                ${n.deliveryLink ? `<div>Lien : <strong>${n.deliveryLink}</strong></div>` : ""}
+                ${n.videoLink ? `<div>Vidéo : <strong>${n.videoLink}</strong></div>` : ""}
+              </div>
+            `).join("")
+          : `<div class="brand-sub">Aucune notification de validation pour l'instant.</div>`;
 
-      const box = document.getElementById("ordersContainer");
-      if (!orders.length) {
-        box.innerHTML = `<div class="brand-sub">Aucune commande.</div>`;
-        return;
-      }
-      box.innerHTML = orders.map(o => `
-        <div class="item-box">
-          <div class="item-top"><span>#${o.id} · ${o.category} — ${o.duration}</span><span style="color:var(--gold);">${o.status}</span></div>
-          <div class="brand-sub">${Number(o.price_htg).toLocaleString("fr-FR")} HTG · Transcode : ${o.transcode} · ${o.date}</div>
-          ${o.deliveryLink ? `<div style="margin-top:6px;color:var(--gold);">Lien VPN / Panel : ${o.deliveryLink}</div>` : ""}
-          ${o.videoLink ? `<div style="margin-top:4px;color:var(--gold);">Vidéo : ${o.videoLink}</div>` : ""}
-        </div>
-      `).join("");
+        const box = document.getElementById("ordersContainer");
+        if (!orders.length) {
+          box.innerHTML = `<div class="brand-sub">Aucune commande.</div>`;
+          return;
+        }
+        box.innerHTML = orders.map(o => `
+          <div class="item-box">
+            <div class="item-top"><span>#${o.id} · ${o.category} — ${o.duration}</span><span style="color:var(--gold);">${o.status}</span></div>
+            <div class="brand-sub">${Number(o.price_htg).toLocaleString("fr-FR")} HTG · Transcode : ${o.transcode} · ${o.date}</div>
+            ${o.deliveryLink ? `<div style="margin-top:6px;color:var(--gold);">Lien VPN / Panel : ${o.deliveryLink}</div>` : ""}
+            ${o.videoLink ? `<div style="margin-top:4px;color:var(--gold);">Vidéo : ${o.videoLink}</div>` : ""}
+          </div>
+        `).join("");
+      } catch (_) {}
     }
 
     document.getElementById("oCat").onchange = e => fillOrderSelects(e.target.value);
-    document.getElementById("oDur").onchange = updateCartBox;
+    document.getElementById("oDur").onchange = () => updateCartBox();
 
     document.getElementById("orderForm").onsubmit = async e => {
       e.preventDefault();
@@ -533,7 +579,7 @@
       }
       document.getElementById("oCode").value = "";
       fileInput.value = "";
-      showBoxMsg("orderMsg", `Commande #${d.orderId} envoyée. Vérification NatCash (+509 56466804) en cours.`);
+      showBoxMsg("orderMsg", `Commande #${d.orderId} envoyée. Transcode et photo envoyés au bot (NatCash +509 56466804).`);
       await loadClientOrders();
     };
 
@@ -560,10 +606,7 @@
 
     document.getElementById("refreshOrdersBtn").onclick = loadClientOrders;
 
-    (async () => {
-      await loadPublicData();
-      await loadClientOrders();
-    })();
+    loadPublicData().then(loadClientOrders);
   </script>
 </body>
 </html>
