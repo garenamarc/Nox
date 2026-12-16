@@ -3,40 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SHADOW PASS</title>
+  <title>SHADOW PASS — Noir & Or</title>
   <style>
     :root {
       --bg: #07080b;
       --card: #10131a;
       --card-2: #171b25;
-      --gold: #f4c24e;
+      --gold: #f5c451;
       --gold-2: #c68d1e;
-      --text: #f6f3ea;
-      --muted: #a49e90;
-      --line: rgba(244, 194, 78, 0.24);
+      --text: #f7f4eb;
+      --muted: #a6a093;
+      --line: rgba(245, 196, 81, 0.25);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px 12px 72px; }
+    body { background: var(--bg); color: var(--text); padding: 16px 14px 80px; line-height: 1.45; }
     .container { max-width: 980px; margin: 0 auto; }
 
     .topbar {
       background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-      padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      margin-bottom: 12px;
+      padding: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 14px;
     }
-    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
-      width: 42px; height: 42px; border-radius: 11px;
+      width: 44px; height: 44px; border-radius: 12px;
       background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      color: #07080b; font-weight: 900; display: grid; place-items: center;
+      color: #07080b; font-weight: 900; display: grid; place-items: center; font-size: 1.05rem;
     }
-    .brand-name { font-size: 1.18rem; font-weight: 900; color: var(--gold); letter-spacing: 0.8px; }
-    .brand-sub { font-size: 0.8rem; color: var(--muted); }
+    .brand-name { font-size: 1.2rem; font-weight: 900; color: var(--gold); letter-spacing: 0.8px; }
+    .brand-sub { font-size: 0.82rem; color: var(--muted); }
 
     .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill-btn {
       background: var(--card-2); color: var(--text); border: 1px solid var(--line);
-      border-radius: 10px; padding: 8px 12px; font-size: 0.84rem; font-weight: 700;
+      border-radius: 10px; padding: 9px 13px; font-size: 0.84rem; font-weight: 700;
       cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
     }
     .pill-btn.gold {
@@ -44,10 +44,10 @@
     }
     .bell-badge {
       background: var(--gold); color: #07080b; border-radius: 999px;
-      padding: 1px 6px; font-size: 0.74rem; font-weight: 900;
+      padding: 1px 7px; font-size: 0.75rem; font-weight: 900;
     }
 
-    .nav-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
+    .nav-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
     .nav-tab {
       background: var(--card); color: var(--text); border: 1px solid var(--line);
       border-radius: 10px; padding: 10px 14px; font-size: 0.84rem; font-weight: 800;
@@ -59,89 +59,92 @@
 
     .banner {
       background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--gold);
-      border-radius: 12px; padding: 11px 14px; margin-bottom: 14px; font-size: 0.88rem;
+      border-radius: 12px; padding: 13px 16px; margin-bottom: 16px; font-size: 0.9rem;
     }
 
     .page { display: none; }
     .page.active { display: block; }
 
-    .cat-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .cat-btn {
-      background: var(--card); color: var(--text); border: 1px solid var(--line);
-      border-radius: 10px; padding: 10px 16px; font-size: 0.86rem; font-weight: 800; cursor: pointer;
-    }
-    .cat-btn.active { background: var(--gold); color: #07080b; }
-
     .grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-      gap: 12px; margin-bottom: 16px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px; margin-bottom: 18px;
     }
     .offer-card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-      padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
     }
-    .offer-cat { font-size: 0.72rem; font-weight: 800; color: var(--gold); text-transform: uppercase; }
-    .offer-title { font-size: 1.05rem; font-weight: 800; margin-top: 3px; }
-    .offer-dur { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
-    .offer-price { font-size: 1.35rem; font-weight: 900; color: var(--gold); margin-top: 6px; }
+    .offer-cat { font-size: 0.78rem; font-weight: 900; color: var(--gold); text-transform: uppercase; letter-spacing: 0.6px; }
+    .dur-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 10px;
+      padding: 9px 11px; margin-top: 8px; font-size: 0.88rem;
+    }
+    .dur-price { color: var(--gold); font-weight: 900; white-space: nowrap; }
 
     .btn-gold {
-      width: 100%; padding: 10px 14px; border: none; border-radius: 10px;
+      width: 100%; padding: 11px 14px; border: none; border-radius: 10px;
       background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      color: #07080b; font-weight: 800; font-size: 0.88rem; cursor: pointer;
+      color: #07080b; font-weight: 800; font-size: 0.9rem; cursor: pointer;
     }
 
     .panel {
-      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-      padding: 16px; margin-bottom: 14px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 18px; margin-bottom: 16px;
     }
-    .panel h2 { font-size: 1.02rem; color: var(--gold); margin-bottom: 10px; }
-    .natcash-box {
-      background: var(--card-2); border: 1px solid var(--line); border-radius: 10px;
-      padding: 11px 13px; margin-bottom: 12px; font-size: 0.88rem; line-height: 1.45;
+    .panel h2 { font-size: 1.06rem; color: var(--gold); margin-bottom: 12px; }
+    .box-soft {
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 12px; font-size: 0.88rem;
     }
-    .cart-box {
-      background: var(--card-2); border: 1px solid var(--gold); border-radius: 10px;
-      padding: 12px 14px; margin-bottom: 12px; font-size: 0.88rem; line-height: 1.5;
-    }
-    .field { margin-bottom: 10px; }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
     input, select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 0.9rem;
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 0.92rem;
     }
     .msg { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 0.86rem; display: none; }
-    .msg.ok { display: block; background: rgba(244,194,78,0.14); border: 1px solid var(--gold); color: var(--gold); }
+    .msg.ok { display: block; background: rgba(245,196,81,0.14); border: 1px solid var(--gold); color: var(--gold); }
     .msg.err { display: block; background: rgba(220,60,60,0.18); border: 1px solid #e05252; color: #ffb4b4; }
 
-    .item-box {
-      background: var(--card-2); border: 1px solid var(--line); border-radius: 10px;
-      padding: 11px 12px; margin-bottom: 10px; font-size: 0.86rem;
+    .cart-item {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px; margin-bottom: 10px; font-size: 0.88rem;
     }
-    .item-top { display: flex; justify-content: space-between; font-weight: 800; margin-bottom: 4px; }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--gold); font-weight: 900; cursor: pointer;
+    }
+
+    .item-box {
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 10px; font-size: 0.88rem;
+    }
+    .item-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 800; margin-bottom: 5px; }
 
     .stars-counter-box {
-      background: var(--card-2); border: 1px solid var(--gold); border-radius: 12px;
-      padding: 12px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+      background: var(--card-2); border: 1px solid var(--gold); border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .star-picker { display: flex; gap: 6px; margin-bottom: 10px; }
+    .star-picker { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
     .star-btn {
       background: var(--card-2); border: 1px solid var(--line); color: var(--muted);
-      border-radius: 8px; padding: 8px 11px; font-size: 1rem; cursor: pointer; font-weight: 800;
+      border-radius: 8px; padding: 8px 12px; font-size: 0.95rem; cursor: pointer; font-weight: 800;
     }
     .star-btn.active { background: var(--gold); color: #07080b; border-color: var(--gold); }
 
-    .footer-note {
-      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-      padding: 14px 16px; margin-top: 20px; font-size: 0.84rem; color: var(--muted); line-height: 1.5;
-    }
-    .footer-note strong { color: var(--gold); }
-
     .notif-dropdown {
       display: none; background: var(--card); border: 1px solid var(--gold);
-      border-radius: 14px; padding: 14px; margin-bottom: 14px;
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
     }
     .notif-dropdown.open { display: block; }
+
+    .footer-note {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 15px 16px; margin-top: 22px; font-size: 0.85rem; color: var(--muted);
+    }
+    .footer-note strong { color: var(--gold); }
   </style>
 </head>
 <body>
@@ -151,309 +154,472 @@
         <div class="logo">SP</div>
         <div>
           <div class="brand-name">SHADOW PASS</div>
-          <div class="brand-sub" id="clientStatus">Espace Client</div>
+          <div class="brand-sub" id="profileBadge">Profil : non connecté</div>
         </div>
       </div>
       <div class="top-actions">
+        <button type="button" class="pill-btn" id="openCartTopBtn">
+          🛒 Panier (<span id="cartCount">0</span>)
+        </button>
         <button type="button" class="pill-btn" id="bellBtn">
           🔔 <span class="bell-badge" id="bellCount">0</span>
         </button>
         <a class="pill-btn gold" id="tgTopLink" href="https://t.me/Kaizen_sensi" target="_blank">Telegram</a>
+        <button type="button" class="pill-btn" id="authSwitchBtn" style="display:none;">Déconnexion</button>
       </div>
     </div>
 
     <div id="notifPanel" class="notif-dropdown">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="color:var(--gold);">🔔 Clé de notification</strong>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="color:var(--gold);">🔔 Notifications de commande</strong>
         <button type="button" class="pill-btn" id="closeBellBtn">Fermer</button>
       </div>
       <div id="notifList" class="brand-sub">Aucune notification pour le moment.</div>
     </div>
 
-    <div class="nav-tabs">
-      <button type="button" class="nav-tab active" data-page="accueil">ACCUEIL</button>
-      <button type="button" class="nav-tab" data-page="commandes">COMMANDES</button>
-      <button type="button" class="nav-tab" data-page="cadeau">CADEAU PASS</button>
-      <button type="button" class="nav-tab" data-page="avis">AVIS</button>
-      <button type="button" class="nav-tab" data-page="support">SUPPORT</button>
-    </div>
-
-    <div id="announcementBar" class="banner">SHADOW PASS — VPN Permanent & Panels · NatCash +509 56466804.</div>
-
-    <!-- PAGE ACCUEIL -->
-    <section id="page-accueil" class="page active">
-      <div id="catTabs" class="cat-tabs"></div>
-      <div id="offersGrid" class="grid"></div>
-
-      <div class="panel" id="orderSection">
-        <h2>Panier & Commande NatCash</h2>
-        <div id="cartSummary" class="cart-box">
-          Panier : cliquez sur <strong>Ajouter au panier</strong> sur une offre ci-dessus pour voir les détails ici.
+    <!-- ÉCRAN CONNEXION / INSCRIPTION OBLIGATOIRE AVANT ACCÈS -->
+    <section id="authGate" class="panel">
+      <h2>Connexion / Inscription — SHADOW PASS</h2>
+      <p class="brand-sub" style="margin-bottom:14px;">
+        Connectez-vous ou créez votre compte avec votre e-mail, votre nom/identifiant et votre mot de passe pour accéder au catalogue.
+      </p>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button type="button" class="pill-btn gold" id="modeLoginBtn">Connexion</button>
+        <button type="button" class="pill-btn" id="modeRegisterBtn">Inscription</button>
+      </div>
+      <form id="authForm">
+        <div class="field">
+          <label for="authEmail">E-mail</label>
+          <input id="authEmail" type="email" placeholder="exemple@email.com" required />
         </div>
-        <div class="natcash-box">
-          Numéro NatCash officiel : <strong>+509 56466804</strong><br />
-          Envoyez le montant exact, puis saisissez votre transcode et votre capture d'écran.
+        <div class="field" id="authNameField" style="display:none;">
+          <label for="authName">Nom / Identifiant</label>
+          <input id="authName" type="text" placeholder="Ex : ShadowClient" />
         </div>
-        <form id="orderForm">
-          <div class="field">
-            <label for="cName">Nom du client</label>
-            <input id="cName" type="text" placeholder="Ex : Junior Pierre" required />
-          </div>
-          <div class="field">
-            <label for="cPhone">Numéro NatCash (8 chiffres)</label>
-            <input id="cPhone" type="text" placeholder="Ex : 56466804" required />
-          </div>
-          <div class="field">
-            <label for="oCat">Catégorie (VPN ou PANEL)</label>
-            <select id="oCat"></select>
-          </div>
-          <div class="field" id="durationField">
-            <label for="oDur">Choisissez votre durée / Panel</label>
-            <select id="oDur"></select>
-          </div>
-          <div class="field">
-            <label for="oCode">Transcode NatCash</label>
-            <input id="oCode" type="text" placeholder="Ex : TRX994812" required />
-          </div>
-          <div class="field">
-            <label for="oProof">Capture d'écran du paiement (optionnel)</label>
-            <input id="oProof" type="file" accept="image/*" />
-          </div>
-          <button type="submit" class="btn-gold">Envoyer la commande</button>
-        </form>
-        <div id="orderMsg" class="msg"></div>
-      </div>
-    </section>
-
-    <!-- PAGE COMMANDES -->
-    <section id="page-commandes" class="page">
-      <div class="panel">
-        <h2>Mes commandes & livraisons</h2>
-        <button type="button" class="pill-btn" id="refreshOrdersBtn" style="margin-bottom:10px;">Actualiser</button>
-        <div id="ordersContainer"><div class="brand-sub">Aucune commande pour l'instant.</div></div>
-      </div>
-    </section>
-
-    <!-- PAGE CADEAU PASS -->
-    <section id="page-cadeau" class="page">
-      <div class="panel">
-        <h2>🎁 Cadeau Pass — VPN gratuits</h2>
-        <p class="brand-sub" style="margin-bottom:12px;">
-          Les accès VPN gratuits offerts par l'administrateur apparaissent ici.
-        </p>
-        <div id="giftsContainer"><div class="brand-sub">Aucun cadeau pass disponible pour le moment.</div></div>
-      </div>
-    </section>
-
-    <!-- PAGE AVIS -->
-    <section id="page-avis" class="page">
-      <div class="stars-counter-box">
-        <div>
-          <div style="font-size:0.8rem;color:var(--muted);">Compteur d'étoiles clients</div>
-          <div id="starsSummary" style="font-size:1.15rem;font-weight:900;color:var(--gold);">★ 0 étoile · Moyenne 0.0/5 (0 avis)</div>
+        <div class="field">
+          <label for="authPassword">Mot de passe</label>
+          <input id="authPassword" type="password" placeholder="Votre mot de passe" required />
         </div>
-        <div style="font-size:1rem;font-weight:800;color:var(--gold);">★★★★★</div>
+        <button type="submit" class="btn-gold" id="authSubmitBtn">Se connecter</button>
+      </form>
+      <div id="authMsg" class="msg"></div>
+    </section>
+
+    <!-- ESPACE PRINCIPAL APRÈS CONNEXION -->
+    <div id="appContent" style="display:none;">
+      <div class="nav-tabs">
+        <button type="button" class="nav-tab active" data-page="accueil">ACCUEIL</button>
+        <button type="button" class="nav-tab" data-page="panier">PANIER</button>
+        <button type="button" class="nav-tab" data-page="commandes">COMMANDES</button>
+        <button type="button" class="nav-tab" data-page="cadeau">CADEAU PASS</button>
+        <button type="button" class="nav-tab" data-page="avis">AVIS</button>
+        <button type="button" class="nav-tab" data-page="support">SUPPORT</button>
       </div>
 
-      <div class="panel">
-        <h2>Laisser un avis</h2>
-        <div class="star-picker" id="starPicker">
-          <button type="button" class="star-btn" data-val="1">1 ★</button>
-          <button type="button" class="star-btn" data-val="2">2 ★</button>
-          <button type="button" class="star-btn" data-val="3">3 ★</button>
-          <button type="button" class="star-btn" data-val="4">4 ★</button>
-          <button type="button" class="star-btn active" data-val="5">5 ★</button>
+      <div id="announcementBar" class="banner">SHADOW PASS — Pass Android Panel, Pass iPhone Panel & Pass Émulateur Panel · NatCash +509 56466804.</div>
+
+      <!-- PAGE ACCUEIL -->
+      <section id="page-accueil" class="page active">
+        <div id="offersGrid" class="grid"></div>
+        <div id="homeMsg" class="msg"></div>
+      </section>
+
+      <!-- PAGE PANIER -->
+      <section id="page-panier" class="page">
+        <div class="panel">
+          <h2>Mon Panier</h2>
+          <div id="cartItemsList"></div>
+          <div id="cartTotalBox" class="box-soft" style="margin-top:12px;">Total : <strong>0 HTG</strong></div>
+          <button type="button" class="btn-gold" id="goToCheckoutBtn">Valider la commande</button>
         </div>
-        <form id="reviewForm">
-          <div class="field">
-            <label for="rAuthor">Nom / Pseudo</label>
-            <input id="rAuthor" type="text" placeholder="Ex : ClientShadow" required />
+
+        <div class="panel" id="checkoutPanel" style="display:none;">
+          <h2>Paiement NatCash</h2>
+          <div class="box-soft">
+            Numéro NatCash officiel : <strong>+509 56466804</strong><br />
+            Montant exact à payer : <strong id="checkoutAmountText">0 HTG</strong>
           </div>
-          <div class="field">
-            <label for="rComment">Commentaire</label>
-            <textarea id="rComment" rows="2" placeholder="Votre avis..." required></textarea>
+          <form id="orderForm">
+            <div class="field">
+              <label for="payName">Nom du client</label>
+              <input id="payName" type="text" required />
+            </div>
+            <div class="field">
+              <label for="payPhone">Numéro NatCash (8 chiffres)</label>
+              <input id="payPhone" type="text" placeholder="Ex : 56466804" required />
+            </div>
+            <div class="field">
+              <label for="payTranscode">Transcode NatCash (12 chiffres)</label>
+              <input id="payTranscode" type="text" maxlength="12" placeholder="12 chiffres" required />
+            </div>
+            <div class="field">
+              <label for="payProof">Capture d'écran du paiement</label>
+              <input id="payProof" type="file" accept="image/*" required />
+            </div>
+            <button type="submit" class="btn-gold">Envoyer la commande</button>
+          </form>
+          <div id="orderMsg" class="msg"></div>
+        </div>
+      </section>
+
+      <!-- PAGE COMMANDES -->
+      <section id="page-commandes" class="page">
+        <div class="panel">
+          <h2>Mes commandes & livraisons</h2>
+          <button type="button" class="pill-btn" id="refreshOrdersBtn" style="margin-bottom:12px;">Actualiser</button>
+          <div id="ordersContainer"><div class="brand-sub">Aucune commande pour l'instant.</div></div>
+        </div>
+      </section>
+
+      <!-- PAGE CADEAU PASS -->
+      <section id="page-cadeau" class="page">
+        <div class="panel">
+          <h2>🎁 Cadeau Pass (partagé pour tous)</h2>
+          <div id="giftsContainer"><div class="brand-sub">Aucun cadeau pass disponible pour le moment.</div></div>
+        </div>
+      </section>
+
+      <!-- PAGE AVIS -->
+      <section id="page-avis" class="page">
+        <div class="stars-counter-box">
+          <div>
+            <div style="font-size:0.8rem;color:var(--muted);">Étoiles & participants</div>
+            <div id="starsSummary" style="font-size:1.1rem;font-weight:900;color:var(--gold);">★ 0 étoile · 0 avis</div>
           </div>
-          <button type="submit" class="btn-gold">Publier l'avis</button>
-        </form>
-        <div id="reviewMsg" class="msg"></div>
-      </div>
+          <div style="font-size:1.05rem;font-weight:800;color:var(--gold);">★★★★★</div>
+        </div>
 
-      <div class="panel">
-        <h2>Avis des clients</h2>
-        <div id="reviewsList"><div class="brand-sub">Aucun avis publié pour l'instant.</div></div>
-      </div>
-    </section>
+        <div class="panel">
+          <h2>Laisser un avis</h2>
+          <div class="star-picker" id="starPicker">
+            <button type="button" class="star-btn" data-val="1">1 ★</button>
+            <button type="button" class="star-btn" data-val="2">2 ★</button>
+            <button type="button" class="star-btn" data-val="3">3 ★</button>
+            <button type="button" class="star-btn" data-val="4">4 ★</button>
+            <button type="button" class="star-btn active" data-val="5">5 ★</button>
+          </div>
+          <form id="reviewForm">
+            <div class="field">
+              <label for="rAuthor">Nom / Pseudo</label>
+              <input id="rAuthor" type="text" placeholder="Votre nom ou pseudo" required />
+            </div>
+            <div class="field">
+              <label for="rComment">Commentaire</label>
+              <textarea id="rComment" rows="2" placeholder="Votre commentaire..." required></textarea>
+            </div>
+            <button type="submit" class="btn-gold">Publier l'avis</button>
+          </form>
+          <div id="reviewMsg" class="msg"></div>
+        </div>
 
-    <!-- PAGE SUPPORT -->
-    <section id="page-support" class="page">
-      <div class="panel">
-        <h2>Support SHADOW PASS</h2>
-        <p class="brand-sub" style="margin-bottom:12px;">
-          Contactez l'administrateur sur Telegram pour toute question ou validation de paiement NatCash (+509 56466804).
-        </p>
-        <a class="pill-btn gold" id="supportTgBtn" href="https://t.me/Kaizen_sensi" target="_blank">Contacter l'admin sur Telegram (@Kaizen_sensi)</a>
-      </div>
-    </section>
+        <div class="panel">
+          <h2>Avis des clients</h2>
+          <div id="reviewsList"><div class="brand-sub">Aucun avis publié pour l'instant.</div></div>
+        </div>
+      </section>
 
-    <div class="footer-note">
-      <strong>SHADOW PASS</strong> — Les personnes qui achètent les VPN, VPN Pro et VPN VIP Pro sont invitées via le lien spécial pour recevoir les panels spéciaux.
+      <!-- PAGE SUPPORT -->
+      <section id="page-support" class="page">
+        <div class="panel">
+          <h2>Support SHADOW PASS</h2>
+          <p class="brand-sub" style="margin-bottom:12px;">
+            Contactez l'administrateur sur Telegram pour toute question ou validation de paiement NatCash (+509 56466804).
+          </p>
+          <a class="pill-btn gold" id="supportTgBtn" href="https://t.me/Kaizen_sensi" target="_blank">Contacter @Kaizen_sensi sur Telegram</a>
+        </div>
+      </section>
+
+      <div class="footer-note">
+        <strong>SHADOW PASS</strong> — Les personnes qui achètent les VPN, VPN Pro et VPN VIP Pro sont invitées via le lien spécial pour recevoir les panels spéciaux.
+      </div>
     </div>
   </div>
 
   <script>
-    const FALLBACK_CATALOG = [
+    const CATALOG = [
       {
-        category: "VPN",
-        subtitle: "VPN — Accès Permanent",
+        category: "PASS ANDROID PANEL",
         plans: [
-          { id: "vpn_android_std", label: "VPN Standard Android", duration: "Permanent", price_htg: 405 },
-          { id: "vpn_iphone_std", label: "VPN Standard iPhone", duration: "Permanent", price_htg: 450 },
-          { id: "vpn_android_vip", label: "VPN VIP Pro Android", duration: "Permanent", price_htg: 600 },
-          { id: "vpn_iphone_vip", label: "VPN VIP Pro iPhone", duration: "Permanent", price_htg: 650 }
+          { id: "android_2j", duration: "2 jours", price_htg: 701 },
+          { id: "android_7j", duration: "7 jours", price_htg: 1178 },
+          { id: "android_30j", duration: "30 jours", price_htg: 2244 },
+          { id: "android_perm", duration: "Permanent", price_htg: 14331 }
         ]
       },
       {
-        category: "PANEL",
-        subtitle: "Panel Android & Panel iPhone — Choisissez votre durée",
+        category: "PASS IPHONE PANEL",
         plans: [
-          { id: "panel_android_1d", label: "Panel Android — 1 jour", duration: "1 jour", price_htg: 701 },
-          { id: "panel_iphone_1d", label: "Panel iPhone — 1 jour", duration: "1 jour", price_htg: 701 },
-          { id: "panel_android_2d", label: "Panel Android — 2 jours", duration: "2 jours", price_htg: 950 },
-          { id: "panel_iphone_2d", label: "Panel iPhone — 2 jours", duration: "2 jours", price_htg: 950 },
-          { id: "panel_android_7d", label: "Panel Android — 7 jours", duration: "7 jours", price_htg: 1178 },
-          { id: "panel_iphone_7d", label: "Panel iPhone — 7 jours", duration: "7 jours", price_htg: 1178 },
-          { id: "panel_android_1m", label: "Panel Android — 1 mois", duration: "1 mois", price_htg: 2244 },
-          { id: "panel_iphone_1m", label: "Panel iPhone — 1 mois", duration: "1 mois", price_htg: 2584 },
-          { id: "panel_android_perm", label: "Panel Android — Permanent", duration: "Permanent", price_htg: 14331 },
-          { id: "panel_iphone_perm", label: "Panel iPhone — Permanent", duration: "Permanent", price_htg: 14310 }
+          { id: "iphone_1j", duration: "1 jour", price_htg: 701 },
+          { id: "iphone_7j", duration: "7 jours", price_htg: 1178 },
+          { id: "iphone_perm", duration: "Permanent", price_htg: 14310 }
+        ]
+      },
+      {
+        category: "PASS ÉMULATEUR PANEL",
+        plans: [
+          { id: "emu_1j", duration: "1 jour", price_htg: 701 },
+          { id: "emu_15j", duration: "15 jours", price_htg: 1404 },
+          { id: "emu_30j", duration: "30 jours", price_htg: 2584 },
+          { id: "emu_perm", duration: "Permanent", price_htg: 14331 }
         ]
       }
     ];
 
-    let CATALOG = FALLBACK_CATALOG;
-    let ACTIVE_CAT = "VPN";
+    let AUTH_MODE = "login";
     let SELECTED_STARS = 5;
-    let TOKEN = localStorage.getItem("sp_token") || "";
+    let TOKEN = localStorage.getItem("sp_auth_token") || "";
+    let PROFILE = null;
+    let CART = JSON.parse(localStorage.getItem("sp_cart") || "[]");
 
-    function showBoxMsg(id, text, isErr = false) {
+    function fmtHtg(n) {
+      return Number(n || 0).toLocaleString("fr-FR") + " HTG";
+    }
+
+    function showMsg(id, txt, isErr = false) {
       const el = document.getElementById(id);
-      el.textContent = text;
+      if (!el) return;
+      el.textContent = txt;
       el.className = "msg " + (isErr ? "err" : "ok");
     }
 
-    function switchPage(pageName) {
-      document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.page === pageName));
-      document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + pageName));
+    function saveCart() {
+      localStorage.setItem("sp_cart", JSON.stringify(CART));
+      renderCart();
     }
 
-    document.querySelectorAll(".nav-tab").forEach(tab => {
-      tab.onclick = () => switchPage(tab.dataset.page);
+    function switchPage(page) {
+      document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.page === page));
+      document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + page));
+    }
+
+    function applyAuthState() {
+      const loggedIn = Boolean(TOKEN && PROFILE);
+      document.getElementById("authGate").style.display = loggedIn ? "none" : "block";
+      document.getElementById("appContent").style.display = loggedIn ? "block" : "none";
+      document.getElementById("authSwitchBtn").style.display = loggedIn ? "inline-flex" : "none";
+      if (loggedIn) {
+        document.getElementById("profileBadge").textContent = `Profil : ${PROFILE.name} (${PROFILE.email})`;
+        if (!document.getElementById("payName").value) {
+          document.getElementById("payName").value = PROFILE.name || "";
+        }
+        if (!document.getElementById("rAuthor").value) {
+          document.getElementById("rAuthor").value = PROFILE.name || "";
+        }
+      } else {
+        document.getElementById("profileBadge").textContent = "Profil : non connecté";
+      }
+    }
+
+    document.getElementById("modeLoginBtn").onclick = () => {
+      AUTH_MODE = "login";
+      document.getElementById("modeLoginBtn").className = "pill-btn gold";
+      document.getElementById("modeRegisterBtn").className = "pill-btn";
+      document.getElementById("authNameField").style.display = "none";
+      document.getElementById("authSubmitBtn").textContent = "Se connecter";
+    };
+
+    document.getElementById("modeRegisterBtn").onclick = () => {
+      AUTH_MODE = "register";
+      document.getElementById("modeRegisterBtn").className = "pill-btn gold";
+      document.getElementById("modeLoginBtn").className = "pill-btn";
+      document.getElementById("authNameField").style.display = "block";
+      document.getElementById("authSubmitBtn").textContent = "Créer mon compte";
+    };
+
+    document.getElementById("authForm").onsubmit = async e => {
+      e.preventDefault();
+      const endpoint = AUTH_MODE === "register" ? "/api/auth/register" : "/api/auth/login";
+      const payload = {
+        email: document.getElementById("authEmail").value.trim(),
+        name: document.getElementById("authName").value.trim(),
+        password: document.getElementById("authPassword").value
+      };
+      const r = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const d = await r.json();
+      if (!d.ok) {
+        showMsg("authMsg", d.error || "Erreur d'authentification", true);
+        return;
+      }
+      TOKEN = d.token;
+      PROFILE = d.user;
+      localStorage.setItem("sp_auth_token", TOKEN);
+      applyAuthState();
+      await loadPublicData();
+      await loadOrders();
+    };
+
+    document.getElementById("authSwitchBtn").onclick = () => {
+      TOKEN = "";
+      PROFILE = null;
+      localStorage.removeItem("sp_auth_token");
+      applyAuthState();
+    };
+
+    document.querySelectorAll(".nav-tab").forEach(t => {
+      t.onclick = () => switchPage(t.dataset.page);
     });
+    document.getElementById("openCartTopBtn").onclick = () => switchPage("panier");
+    document.getElementById("bellBtn").onclick = () => document.getElementById("notifPanel").classList.toggle("open");
+    document.getElementById("closeBellBtn").onclick = () => document.getElementById("notifPanel").classList.remove("open");
 
-    document.getElementById("bellBtn").onclick = () => {
-      document.getElementById("notifPanel").classList.toggle("open");
-    };
-    document.getElementById("closeBellBtn").onclick = () => {
-      document.getElementById("notifPanel").classList.remove("open");
-    };
-
-    document.querySelectorAll(".star-btn").forEach(btn => {
-      btn.onclick = () => {
-        SELECTED_STARS = Number(btn.dataset.val);
-        document.querySelectorAll(".star-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.val) <= SELECTED_STARS));
+    document.querySelectorAll(".star-btn").forEach(b => {
+      b.onclick = () => {
+        SELECTED_STARS = Number(b.dataset.val);
+        document.querySelectorAll(".star-btn").forEach(x => x.classList.toggle("active", Number(x.dataset.val) <= SELECTED_STARS));
       };
     });
 
-    function updateCartBox(extraNote = "") {
-      const cat = document.getElementById("oCat").value;
-      const dur = document.getElementById("oDur").value;
-      const cObj = CATALOG.find(c => c.category === cat);
-      const plan = cObj ? (cObj.plans.find(p => p.duration === dur) || cObj.plans[0]) : null;
-      if (!plan) return;
-      const label = plan.label || plan.duration;
-      const durText = cat === "VPN" ? "Permanent" : plan.duration;
-      document.getElementById("cartSummary").innerHTML =
-        `<div><strong>Panier actif :</strong> ${cat} — <strong>${label}</strong></div>` +
-        `<div><strong>Durée :</strong> ${durText} · <strong>Montant à envoyer (NatCash +509 56466804) :</strong> ${Number(plan.price_htg).toLocaleString("fr-FR")} HTG</div>` +
-        (extraNote ? `<div style="margin-top:4px;color:var(--gold);">${extraNote}</div>` : "");
-    }
-
-    function fillOrderSelects(catName = null, durName = null, extraNote = "") {
-      const catSel = document.getElementById("oCat");
-      const durSel = document.getElementById("oDur");
-      const durField = document.getElementById("durationField");
-
-      catSel.innerHTML = CATALOG.map(c => `<option value="${c.category}">${c.category}</option>`).join("");
-      const chosenCat = catName || ACTIVE_CAT || "VPN";
-      catSel.value = chosenCat;
-
-      const cObj = CATALOG.find(c => c.category === chosenCat) || CATALOG[0];
-      const plans = cObj ? cObj.plans : [];
-
-      if (chosenCat === "VPN") {
-        durSel.innerHTML = plans.map(p =>
-          `<option value="${p.duration}">${p.label || p.duration} — Permanent (${Number(p.price_htg).toLocaleString("fr-FR")} HTG)</option>`
-        ).join("");
-        durField.style.display = "none";
-      } else {
-        durField.style.display = "block";
-        durSel.innerHTML = plans.map(p =>
-          `<option value="${p.duration}">${p.label || p.duration} — ${Number(p.price_htg).toLocaleString("fr-FR")} HTG</option>`
-        ).join("");
-        if (durName && plans.some(p => p.duration === durName)) {
-          durSel.value = durName;
-        }
-      }
-      updateCartBox(extraNote);
-    }
-
     function renderCatalog() {
-      const catTabs = document.getElementById("catTabs");
       const grid = document.getElementById("offersGrid");
+      grid.innerHTML = CATALOG.map((cat, idx) => {
+        const rows = cat.plans.map((p, pIdx) => `
+          <label class="dur-row">
+            <span style="display:flex;align-items:center;gap:8px;">
+              <input type="radio" name="sel_${idx}" value="${pIdx}" ${pIdx === 0 ? "checked" : ""} style="width:auto;" />
+              <span>${p.duration}</span>
+            </span>
+            <span class="dur-price">${fmtHtg(p.price_htg)}</span>
+          </label>
+        `).join("");
 
-      catTabs.innerHTML = CATALOG.map(c =>
-        `<button type="button" class="cat-btn ${c.category === ACTIVE_CAT ? "active" : ""}" data-cat="${c.category}">${c.category}</button>`
-      ).join("");
-
-      catTabs.querySelectorAll(".cat-btn").forEach(b => {
-        b.onclick = () => {
-          ACTIVE_CAT = b.dataset.cat;
-          renderCatalog();
-          fillOrderSelects(ACTIVE_CAT);
-        };
-      });
-
-      const cObj = CATALOG.find(c => c.category === ACTIVE_CAT) || CATALOG[0];
-      if (!cObj) return;
-
-      grid.innerHTML = cObj.plans.map(p => {
-        const durLine = cObj.category === "VPN" ? "Permanent" : `Durée : ${p.duration}`;
         return `
           <div class="offer-card">
             <div>
-              <div class="offer-cat">${cObj.category}</div>
-              <div class="offer-title">${p.label || p.duration}</div>
-              <div class="offer-dur">${durLine}</div>
-              <div class="offer-price">${Number(p.price_htg).toLocaleString("fr-FR")} HTG</div>
+              <div class="offer-cat">${cat.category}</div>
+              ${rows}
             </div>
-            <button type="button" class="btn-gold pick-offer" data-cat="${cObj.category}" data-dur="${p.duration}">Ajouter au panier</button>
+            <button type="button" class="btn-gold add-cart-btn" data-cat-idx="${idx}">+ Ajouter au panier</button>
           </div>
         `;
       }).join("");
 
-      grid.querySelectorAll(".pick-offer").forEach(b => {
-        b.onclick = () => {
-          const cat = b.dataset.cat;
-          const dur = b.dataset.dur;
-          ACTIVE_CAT = cat;
-          renderCatalog();
-          fillOrderSelects(cat, dur, "Offre ajoutée au panier. Envoyez votre transcode et capture ci-dessous.");
-          showBoxMsg("orderMsg", `Ajouté au panier : ${cat} — ${dur}.`);
-          document.getElementById("orderSection").scrollIntoView({ behavior: "smooth" });
-          document.getElementById("oCode").focus();
+      grid.querySelectorAll(".add-cart-btn").forEach(btn => {
+        btn.onclick = () => {
+          const cIdx = Number(btn.dataset.catIdx);
+          const cat = CATALOG[cIdx];
+          const checked = grid.querySelector(`input[name="sel_${cIdx}"]:checked`);
+          const plan = cat.plans[checked ? Number(checked.value) : 0];
+          const existing = CART.find(item => item.id === plan.id);
+          if (existing) {
+            existing.qty += 1;
+          } else {
+            CART.push({
+              id: plan.id,
+              category: cat.category,
+              duration: plan.duration,
+              price_htg: plan.price_htg,
+              qty: 1
+            });
+          }
+          saveCart();
+          showMsg("homeMsg", `Ajouté au panier : ${cat.category} (${plan.duration}) — ${fmtHtg(plan.price_htg)}.`);
         };
       });
     }
+
+    function renderCart() {
+      const totalQty = CART.reduce((acc, i) => acc + i.qty, 0);
+      const totalAmount = CART.reduce((acc, i) => acc + i.qty * i.price_htg, 0);
+      document.getElementById("cartCount").textContent = String(totalQty);
+      document.getElementById("cartTotalBox").innerHTML = `Total : <strong>${fmtHtg(totalAmount)}</strong>`;
+      document.getElementById("checkoutAmountText").textContent = fmtHtg(totalAmount);
+
+      const list = document.getElementById("cartItemsList");
+      if (!CART.length) {
+        list.innerHTML = `<div class="brand-sub">Votre panier est vide.</div>`;
+        document.getElementById("checkoutPanel").style.display = "none";
+        return;
+      }
+
+      list.innerHTML = CART.map((item, idx) => `
+        <div class="cart-item">
+          <div>
+            <div style="font-weight:800;color:var(--gold);">${item.category}</div>
+            <div>Durée : ${item.duration} · ${fmtHtg(item.price_htg)}</div>
+          </div>
+          <div class="qty-controls">
+            <button type="button" class="qty-btn dec-btn" data-idx="${idx}">-</button>
+            <span style="min-width:22px;text-align:center;font-weight:800;">${item.qty}</span>
+            <button type="button" class="qty-btn inc-btn" data-idx="${idx}">+</button>
+            <button type="button" class="qty-btn del-btn" data-idx="${idx}">✕</button>
+          </div>
+        </div>
+      `).join("");
+
+      list.querySelectorAll(".dec-btn").forEach(b => {
+        b.onclick = () => {
+          const i = Number(b.dataset.idx);
+          if (CART[i].qty > 1) CART[i].qty -= 1;
+          else CART.splice(i, 1);
+          saveCart();
+        };
+      });
+      list.querySelectorAll(".inc-btn").forEach(b => {
+        b.onclick = () => {
+          CART[Number(b.dataset.idx)].qty += 1;
+          saveCart();
+        };
+      });
+      list.querySelectorAll(".del-btn").forEach(b => {
+        b.onclick = () => {
+          CART.splice(Number(b.dataset.idx), 1);
+          saveCart();
+        };
+      });
+    }
+
+    document.getElementById("goToCheckoutBtn").onclick = () => {
+      if (!CART.length) {
+        showMsg("orderMsg", "Ajoutez d'abord un article dans le panier.", true);
+        return;
+      }
+      document.getElementById("checkoutPanel").style.display = "block";
+      document.getElementById("checkoutPanel").scrollIntoView({ behavior: "smooth" });
+    };
+
+    document.getElementById("orderForm").onsubmit = async e => {
+      e.preventDefault();
+      if (!CART.length) {
+        showMsg("orderMsg", "Votre panier est vide.", true);
+        return;
+      }
+      const transcode = document.getElementById("payTranscode").value.trim();
+      if (!/^\d{12}$/.test(transcode)) {
+        showMsg("orderMsg", "Le transcode NatCash doit contenir exactement 12 chiffres.", true);
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append("client_name", document.getElementById("payName").value.trim());
+      fd.append("phone", document.getElementById("payPhone").value.trim());
+      fd.append("transcode", transcode);
+      fd.append("items_json", JSON.stringify(CART));
+      const proof = document.getElementById("payProof").files[0];
+      if (proof) fd.append("proof", proof);
+
+      const r = await fetch("/api/orders", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + TOKEN },
+        body: fd
+      });
+      const d = await r.json();
+      if (!d.ok) {
+        showMsg("orderMsg", d.error || "Erreur lors de l'envoi", true);
+        return;
+      }
+      CART = [];
+      saveCart();
+      document.getElementById("checkoutPanel").style.display = "none";
+      document.getElementById("payTranscode").value = "";
+      document.getElementById("payProof").value = "";
+      showMsg("orderMsg", `Commande #${d.orderId} envoyée avec date et heure (${d.createdAtLabel}).`);
+      await loadOrders();
+      switchPage("commandes");
+    };
 
     function renderGifts(gifts) {
       const box = document.getElementById("giftsContainer");
@@ -463,125 +629,79 @@
       }
       box.innerHTML = gifts.map(g => `
         <div class="item-box">
-          <div class="item-top"><span style="color:var(--gold);">${g.title}</span><span>GRATUIT</span></div>
-          <div style="margin-top:4px;">${g.code_or_link}</div>
+          <div class="item-top"><span style="color:var(--gold);">${g.title}</span><span>PUBLIC</span></div>
+          <div>Clé / Code : <strong>${g.code}</strong></div>
         </div>
       `).join("");
     }
 
-    function renderReviews(reviews, totalStars) {
-      const count = reviews ? reviews.length : 0;
-      const sumStars = totalStars || 0;
-      const avg = count ? (sumStars / count).toFixed(1) : "0.0";
-      document.getElementById("starsSummary").textContent = `★ ${sumStars} étoile(s) · Moyenne ${avg}/5 (${count} avis)`;
-
+    function renderReviews(reviews, totalStars, totalCount) {
+      const count = totalCount || (reviews ? reviews.length : 0);
+      const stars = totalStars || 0;
+      document.getElementById("starsSummary").textContent = `★ ${stars} étoile(s) · ${count} personne(s)`;
       const list = document.getElementById("reviewsList");
-      if (!count) {
-        list.innerHTML = `<div class="brand-sub">Aucun avis publié pour l'instant.</div>`;
+      if (!reviews || !reviews.length) {
+        list.innerHTML = `<div class="brand-sub">Aucun avis pour l'instant.</div>`;
         return;
       }
-      list.innerHTML = reviews.map(r => `
+      list.innerHTML = reviews.map(rv => `
         <div class="item-box">
-          <div class="item-top"><span>${r.author}</span><span style="color:var(--gold);">${"★".repeat(Number(r.stars))}</span></div>
-          <div>${r.comment}</div>
-          <div class="brand-sub" style="margin-top:4px;">${r.date}</div>
+          <div class="item-top"><span>${rv.author}</span><span style="color:var(--gold);">${"★".repeat(Number(rv.stars))}</span></div>
+          <div>${rv.comment}</div>
+          <div class="brand-sub" style="margin-top:4px;">${rv.date}</div>
         </div>
       `).join("");
     }
 
     async function loadPublicData() {
-      renderCatalog();
-      fillOrderSelects(ACTIVE_CAT);
       try {
         const r = await fetch("/api/state");
         if (!r.ok) return;
         const d = await r.json();
-        if (Array.isArray(d.catalog) && d.catalog.length) {
-          CATALOG = d.catalog;
-        }
-        if (d.announcement) {
-          document.getElementById("announcementBar").textContent = d.announcement;
-        }
-        const tgUrl = d.telegramUrl || "https://t.me/Kaizen_sensi";
-        document.getElementById("tgTopLink").href = tgUrl;
-        document.getElementById("supportTgBtn").href = tgUrl;
-        if (!CATALOG.some(c => c.category === ACTIVE_CAT)) ACTIVE_CAT = CATALOG[0].category;
-        renderCatalog();
-        fillOrderSelects(ACTIVE_CAT);
+        if (d.announcement) document.getElementById("announcementBar").textContent = d.announcement;
+        const tg = d.telegramUrl || "https://t.me/Kaizen_sensi";
+        document.getElementById("tgTopLink").href = tg;
+        document.getElementById("supportTgBtn").href = tg;
         renderGifts(d.gifts || []);
-        renderReviews(d.reviews || [], d.totalStars || 0);
+        renderReviews(d.reviews || [], d.totalStars || 0, d.totalReviews || 0);
       } catch (_) {}
     }
 
-    async function loadClientOrders() {
+    async function loadOrders() {
       if (!TOKEN) return;
       try {
         const r = await fetch("/api/client/orders", { headers: { Authorization: "Bearer " + TOKEN } });
         const d = await r.json();
         if (!d.ok) return;
 
-        document.getElementById("clientStatus").textContent = `${d.client.name} (${d.client.phone})`;
         const orders = d.orders || [];
-
-        const notifs = orders.filter(o => o.status !== "En attente");
+        const notifs = d.notifications || [];
         document.getElementById("bellCount").textContent = String(notifs.length);
         document.getElementById("notifList").innerHTML = notifs.length
           ? notifs.map(n => `
               <div class="item-box">
-                <div class="item-top"><span>Commande #${n.id} (${n.category} — ${n.duration})</span><span style="color:var(--gold);">${n.status}</span></div>
-                ${n.deliveryLink ? `<div>Lien : <strong>${n.deliveryLink}</strong></div>` : ""}
-                ${n.videoLink ? `<div>Vidéo : <strong>${n.videoLink}</strong></div>` : ""}
+                <div class="item-top"><span style="color:var(--gold);">${n.title}</span><span class="brand-sub">${n.date}</span></div>
+                <div>${n.message}</div>
+                ${n.delivery ? `<div style="margin-top:8px;">${n.delivery}</div>` : ""}
               </div>
             `).join("")
-          : `<div class="brand-sub">Aucune notification de validation pour l'instant.</div>`;
+          : `<div class="brand-sub">Aucune notification pour le moment.</div>`;
 
         const box = document.getElementById("ordersContainer");
         if (!orders.length) {
-          box.innerHTML = `<div class="brand-sub">Aucune commande.</div>`;
+          box.innerHTML = `<div class="brand-sub">Aucune commande pour l'instant.</div>`;
           return;
         }
         box.innerHTML = orders.map(o => `
           <div class="item-box">
-            <div class="item-top"><span>#${o.id} · ${o.category} — ${o.duration}</span><span style="color:var(--gold);">${o.status}</span></div>
-            <div class="brand-sub">${Number(o.price_htg).toLocaleString("fr-FR")} HTG · Transcode : ${o.transcode} · ${o.date}</div>
-            ${o.deliveryLink ? `<div style="margin-top:6px;color:var(--gold);">Lien VPN / Panel : ${o.deliveryLink}</div>` : ""}
-            ${o.videoLink ? `<div style="margin-top:4px;color:var(--gold);">Vidéo : ${o.videoLink}</div>` : ""}
+            <div class="item-top"><span>#${o.id} · ${o.summary}</span><span style="color:var(--gold);">${o.status}</span></div>
+            <div class="brand-sub">${fmtHtg(o.total_htg)} · Transcode : ${o.transcode} · ${o.date}</div>
+            ${o.waitingMessage ? `<div style="margin-top:6px;color:var(--gold);">${o.waitingMessage}</div>` : ""}
+            ${o.deliveryHtml ? `<div style="margin-top:8px;">${o.deliveryHtml}</div>` : ""}
           </div>
         `).join("");
       } catch (_) {}
     }
-
-    document.getElementById("oCat").onchange = e => fillOrderSelects(e.target.value);
-    document.getElementById("oDur").onchange = () => updateCartBox();
-
-    document.getElementById("orderForm").onsubmit = async e => {
-      e.preventDefault();
-      const fd = new FormData();
-      fd.append("name", document.getElementById("cName").value.trim());
-      fd.append("phone", document.getElementById("cPhone").value.trim());
-      fd.append("category", document.getElementById("oCat").value);
-      fd.append("duration", document.getElementById("oDur").value);
-      fd.append("transcode", document.getElementById("oCode").value.trim());
-      const fileInput = document.getElementById("oProof");
-      if (fileInput.files && fileInput.files[0]) {
-        fd.append("proof", fileInput.files[0]);
-      }
-
-      const r = await fetch("/api/orders", { method: "POST", body: fd });
-      const d = await r.json();
-      if (!d.ok) {
-        showBoxMsg("orderMsg", d.error || "Erreur d'envoi", true);
-        return;
-      }
-      if (d.token) {
-        TOKEN = d.token;
-        localStorage.setItem("sp_token", TOKEN);
-      }
-      document.getElementById("oCode").value = "";
-      fileInput.value = "";
-      showBoxMsg("orderMsg", `Commande #${d.orderId} envoyée. Transcode et photo envoyés au bot (NatCash +509 56466804).`);
-      await loadClientOrders();
-    };
 
     document.getElementById("reviewForm").onsubmit = async e => {
       e.preventDefault();
@@ -596,17 +716,34 @@
       });
       const d = await r.json();
       if (!d.ok) {
-        showBoxMsg("reviewMsg", d.error || "Erreur", true);
+        showMsg("reviewMsg", d.error || "Erreur", true);
         return;
       }
       document.getElementById("rComment").value = "";
-      showBoxMsg("reviewMsg", "Merci ! Votre avis et vos étoiles sont publiés.");
-      renderReviews(d.reviews, d.totalStars);
+      showMsg("reviewMsg", "Avis publié !");
+      renderReviews(d.reviews, d.totalStars, d.totalReviews);
     };
 
-    document.getElementById("refreshOrdersBtn").onclick = loadClientOrders;
+    document.getElementById("refreshOrdersBtn").onclick = loadOrders;
 
-    loadPublicData().then(loadClientOrders);
+    (async () => {
+      renderCatalog();
+      renderCart();
+      await loadPublicData();
+      if (TOKEN) {
+        try {
+          const me = await fetch("/api/auth/me", { headers: { Authorization: "Bearer " + TOKEN } });
+          const md = await me.json();
+          if (md.ok) {
+            PROFILE = md.user;
+            applyAuthState();
+            await loadOrders();
+            return;
+          }
+        } catch (_) {}
+      }
+      applyAuthState();
+    })();
   </script>
 </body>
 </html>
