@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHADOW PASS — Pass VPN Android, iPhone & Émulateur</title>
+  <style>
+    :root {
+      --bg-night: #071426;
+      --bg-sidereal: #102B50;
+      --accent-blue: #287BFF;
+      --accent-cyan: #63D8FF;
+      --glass-white: rgba(255, 255, 255, 0.12);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --text-soft: #F4F8FF;
+      --text-muted: rgba(244, 248, 255, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(99, 216, 255, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(40, 123, 255, 0.24), transparent 45%),
+        linear-gradient(160deg, var(--bg-night) 0%, var(--bg-sidereal) 100%);
+      color: var(--text-soft);
+      padding: 20px 16px 60px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .glass {
+      background: var(--glass-white);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      animation: fadeUp 0.45s ease both;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--bg-night);
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      box-shadow: 0 0 22px rgba(99, 216, 255, 0.42);
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .announcement {
+      padding: 12px 18px;
+      margin-bottom: 22px;
+      font-size: 0.92rem;
+      color: var(--text-soft);
+      border-left: 3px solid var(--accent-cyan);
+      animation: fadeUp 0.55s ease both;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      padding: 11px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-soft);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .tab-btn.active,
+    .tab-btn:hover {
+      background: linear-gradient(135deg, rgba(40, 123, 255, 0.45), rgba(99, 216, 255, 0.25));
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 18px rgba(99, 216, 255, 0.25);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .plan-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      animation: floatCard 6s ease-in-out infinite;
+    }
+
+    .plan-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(99, 216, 255, 0.55);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42), 0 0 24px rgba(40, 123, 255, 0.22);
+    }
+
+    .plan-cat {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    .plan-duration {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .plan-price {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-soft);
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text-soft);
+      background: linear-gradient(135deg, var(--accent-blue), #1659d8);
+      box-shadow: 0 8px 20px rgba(40, 123, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .panel {
+      padding: 22px;
+    }
+
+    .panel h2 {
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      color: var(--accent-cyan);
+    }
+
+    .natcash-box {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(16, 43, 80, 0.72);
+      border: 1px solid rgba(99, 216, 255, 0.3);
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(7, 20, 38, 0.65);
+      color: var(--text-soft);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .msg {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .msg.ok {
+      display: block;
+      background: rgba(99, 216, 255, 0.16);
+      border: 1px solid var(--accent-cyan);
+      color: var(--text-soft);
+    }
+
+    .msg.err {
+      display: block;
+      background: rgba(255, 90, 110, 0.18);
+      border: 1px solid rgba(255, 120, 140, 0.6);
+      color: #ffd6dc;
+    }
+
+    .order-item {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+    }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .status-pill {
+      color: var(--accent-cyan);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar glass">
+      <div class="brand">
+        <div class="brand-badge">SP</div>
+        <div>
+          <div class="brand-title">SHADOW PASS</div>
+          <div class="brand-sub">Pass VPN · Android, iPhone & Émulateur</div>
+        </div>
+      </div>
+      <div id="clientBadge" class="brand-sub">Espace Client : non connecté</div>
+    </header>
+
+    <div id="announcementBox" class="announcement glass">Chargement...</div>
+
+    <div id="categoryTabs" class="tabs"></div>
+    <div id="plansGrid" class="grid"></div>
+
+    <div class="split">
+      <section class="panel glass">
+        <h2>Commander via NatCash</h2>
+        <div class="natcash-box">
+          Envoyez le montant exact sur le numéro NatCash officiel : <strong>+509 56466804</strong><br />
+          Indiquez ensuite votre transcode pour validation manuelle.
+        </div>
+
+        <form id="orderForm">
+          <div class="field">
+            <label for="clientName">Nom complet</label>
+            <input id="clientName" type="text" placeholder="Ex : Jean Baptiste" required />
+          </div>
+          <div class="field">
+            <label for="clientPhone">Numéro NatCash (8 chiffres)</label>
+            <input id="clientPhone" type="text" placeholder="Ex : 56466804" required />
+          </div>
+          <div class="field">
+            <label for="orderCategory">Catégorie</label>
+            <select id="orderCategory"></select>
+          </div>
+          <div class="field">
+            <label for="orderDuration">Durée</label>
+            <select id="orderDuration"></select>
+          </div>
+          <div class="field">
+            <label for="orderTranscode">Transcode NatCash</label>
+            <input id="orderTranscode" type="text" placeholder="Ex : TX984512" required />
+          </div>
+          <button type="submit" class="btn-primary">Envoyer la commande</button>
+        </form>
+        <div id="formMsg" class="msg"></div>
+      </section>
+
+      <section class="panel glass">
+        <h2>Suivi de mes commandes</h2>
+        <p class="brand-sub" style="margin-bottom: 12px;">
+          Après une commande, votre session s'affiche ici avec le statut et les infos de livraison dès validation.
+        </p>
+        <button id="refreshOrdersBtn" type="button" class="tab-btn" style="margin-bottom: 12px;">Actualiser mes commandes</button>
+        <div id="ordersList"><div class="brand-sub">Aucune commande affichée pour l'instant.</div></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    let CATALOG = [];
+    let ACTIVE_CATEGORY = "PASS ANDROID";
+    let CLIENT_TOKEN = localStorage.getItem("sp_token") || "";
+
+    function setMessage(text, isError = false) {
+      const el = document.getElementById("formMsg");
+      el.textContent = text;
+      el.className = "msg " + (isError ? "err" : "ok");
+    }
+
+    function populateSelectors(selectedCat = null, selectedDur = null) {
+      const catSel = document.getElementById("orderCategory");
+      const durSel = document.getElementById("orderDuration");
+
+      catSel.innerHTML = CATALOG.map(
+        c => `<option value="${c.category}">${c.category}</option>`
+      ).join("");
+
+      const targetCat = selectedCat || ACTIVE_CATEGORY || (CATALOG[0] && CATALOG[0].category) || "";
+      catSel.value = targetCat;
+
+      const catObj = CATALOG.find(c => c.category === targetCat) || CATALOG[0];
+      const plans = catObj ? catObj.plans : [];
+      durSel.innerHTML = plans.map(
+        p => `<option value="${p.duration}">${p.duration} — ${Number(p.price_htg).toLocaleString("fr-FR")} HTG</option>`
+      ).join("");
+
+      if (selectedDur && plans.some(p => p.duration === selectedDur)) {
+        durSel.value = selectedDur;
+      }
+    }
+
+    function renderTabsAndPlans() {
+      const tabsEl = document.getElementById("categoryTabs");
+      const gridEl = document.getElementById("plansGrid");
+
+      tabsEl.innerHTML = CATALOG.map(c => {
+        const active = c.category === ACTIVE_CATEGORY ? "active" : "";
+        return `<button type="button" class="tab-btn ${active}" data-cat="${c.category}">${c.category}</button>`;
+      }).join("");
+
+      tabsEl.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          ACTIVE_CATEGORY = btn.dataset.cat;
+          renderTabsAndPlans();
+          populateSelectors(ACTIVE_CATEGORY);
+        });
+      });
+
+      const currentCat = CATALOG.find(c => c.category === ACTIVE_CATEGORY) || CATALOG[0];
+      if (!currentCat) return;
+
+      gridEl.innerHTML = currentCat.plans.map((p, idx) => `
+        <article class="plan-card glass" style="animation-delay: ${idx * 0.25}s;">
+          <div>
+            <div class="plan-cat">${currentCat.category}</div>
+            <div class="plan-duration">${p.duration}</div>
+            <div class="plan-price">${Number(p.price_htg).toLocaleString("fr-FR")} HTG</div>
+          </div>
+          <button type="button" class="btn-primary select-plan-btn" data-cat="${currentCat.category}" data-dur="${p.duration}">
+            Choisir ${p.duration}
+          </button>
+        </article>
+      `).join("");
+
+      gridEl.querySelectorAll(".select-plan-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          ACTIVE_CATEGORY = btn.dataset.cat;
+          renderTabsAndPlans();
+          populateSelectors(btn.dataset.cat, btn.dataset.dur);
+          document.getElementById("orderTranscode").focus();
+          setMessage(`Offre sélectionnée : ${btn.dataset.cat} (${btn.dataset.dur}).`);
+        });
+      });
+    }
+
+    async function loadCatalog() {
+      const res = await fetch("/api/catalog");
+      const data = await res.json();
+      CATALOG = data.catalog || [];
+      document.getElementById("announcementBox").textContent = data.announcement || "SHADOW PASS";
+      if (CATALOG.length && !CATALOG.some(c => c.category === ACTIVE_CATEGORY)) {
+        ACTIVE_CATEGORY = CATALOG[0].category;
+      }
+      renderTabsAndPlans();
+      populateSelectors(ACTIVE_CATEGORY);
+    }
+
+    async function loadClientOrders() {
+      if (!CLIENT_TOKEN) return;
+      const res = await fetch("/api/client/orders", {
+        headers: { Authorization: "Bearer " + CLIENT_TOKEN }
+      });
+      const data = await res.json();
+      if (!data.ok) return;
+
+      document.getElementById("clientBadge").textContent =
+        `${data.client.name} (${data.client.phone}) · Bonus : ${Number(data.client.bonus_htg).toLocaleString("fr-FR")} HTG`;
+
+      const listEl = document.getElementById("ordersList");
+      if (!data.orders.length) {
+        listEl.innerHTML = `<div class="brand-sub">Aucune commande enregistrée.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = data.orders.map(o => `
+        <div class="order-item">
+          <div class="order-top">
+            <span>#${o.id} · ${o.category} (${o.duration})</span>
+            <span class="status-pill">${o.status}</span>
+          </div>
+          <div class="brand-sub">${Number(o.price_htg).toLocaleString("fr-FR")} HTG · Transcode : ${o.transcode} · ${o.date}</div>
+          ${o.deliveryInfo ? `<div style="margin-top:6px;color:#63D8FF;">${o.deliveryInfo}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("orderCategory").addEventListener("change", e => {
+      populateSelectors(e.target.value);
+    });
+
+    document.getElementById("orderForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById("clientName").value.trim(),
+        phone: document.getElementById("clientPhone").value.trim(),
+        category: document.getElementById("orderCategory").value,
+        duration: document.getElementById("orderDuration").value,
+        transcode: document.getElementById("orderTranscode").value.trim()
+      };
+
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        setMessage(data.error || "Erreur lors de l'envoi.", true);
+        return;
+      }
+
+      if (data.token) {
+        CLIENT_TOKEN = data.token;
+        localStorage.setItem("sp_token", CLIENT_TOKEN);
+      }
+      document.getElementById("orderTranscode").value = "";
+      setMessage(`Commande #${data.orderId} envoyée (${data.status}). Validation en cours via NatCash +509 56466804.`);
+      await loadClientOrders();
+    });
+
+    document.getElementById("refreshOrdersBtn").addEventListener("click", loadClientOrders);
+
+    (async () => {
+      await loadCatalog();
+      await loadClientOrders();
+    })();
+  </script>
+</body>
+</html>
