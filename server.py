@@ -7,6 +7,8 @@ import secrets
 import sqlite3
 import time
 from pathlib import Path
+from urllib.parse import urlencode
+from urllib.request import urlopen
 
 from aiohttp import web
 from aiogram import Bot, Dispatcher, F
@@ -16,7 +18,9 @@ from aiogram.types import (
     CallbackQuery,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
+    KeyboardButton,
     Message,
+    ReplyKeyboardMarkup,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
@@ -24,6 +28,7 @@ log = logging.getLogger("shadow_pass")
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
 PORT = int(os.getenv("PORT", "10000"))
 ADMIN_PIN = os.getenv("ADMIN_PIN", "shadow 2026").strip().lower()
 ENV_ALLOWED_ADMINS = [
@@ -32,24 +37,36 @@ ENV_ALLOWED_ADMINS = [
 
 MERCHANT_NATCASH = "+509 56466804"
 DEFAULT_TELEGRAM_URL = "https://t.me/Kaizen_sensi"
-DEFAULT_PANEL_LINK = "https://t.me/Kaizen_sensi"
 DEFAULT_VPN_LINK = "https://t.me/Kaizen_sensi"
+DEFAULT_PANEL_LINK = "https://t.me/Kaizen_sensi"
 DEFAULT_VIDEO_LINK = "https://t.me/Kaizen_sensi"
+DEFAULT_INSTRUCTIONS = "Suivez la vidéo d'installation et activez votre accès avec attention."
 
 BASE_DIR = Path(__file__).parent
 DB_PATH = BASE_DIR / "shadow_pass.db"
-HTML_PATH = BASE_DIR / "webapp" / "index.html"
+MEDIA_DIR = BASE_DIR / "uploads"
+MEDIA_DIR.mkdir(exist_ok=True)
+
+
+def resolve_html_path() -> Path | None:
+    for p in (BASE_DIR / "web-app" / "index.html", BASE_DIR / "webapp" / "index.html", BASE_DIR / "index.html"):
+        if p.exists():
+            return p
+    return None
+
 
 bot: Bot | None = Bot(token=BOT_TOKEN) if BOT_TOKEN else None
 dp = Dispatcher()
 
 ADMIN_WIZARDS: dict[int, dict] = {}
-PENDING_KEY_DELIVERY: dict[int, int] = {}
+PENDING_PANEL_KEY: dict[int, dict] = {}
+REVIEW_SPAM_GUARD: dict[str, int] = {}
 
-UNIFIED_CATALOG = [
+OFFICIAL_CATALOG = [
     {
         "category": "PASS ANDROID PANEL",
         "kind": "panel",
+        "device_group": "android",
         "plans": [
             {"id": "android_2j", "duration": "2 jours", "price_htg": 701, "profit_htg": 200, "supplier_htg": 501},
             {"id": "android_7j", "duration": "7 jours", "price_htg": 1178, "profit_htg": 350, "supplier_htg": 828},
@@ -60,6 +77,7 @@ UNIFIED_CATALOG = [
     {
         "category": "PASS IPHONE PANEL",
         "kind": "panel",
+        "device_group": "iphone",
         "plans": [
             {"id": "iphone_1j", "duration": "1 jour", "price_htg": 701, "profit_htg": 200, "supplier_htg": 501},
             {"id": "iphone_7j", "duration": "7 jours", "price_htg": 1178, "profit_htg": 350, "supplier_htg": 828},
@@ -69,11 +87,27 @@ UNIFIED_CATALOG = [
     {
         "category": "PASS ÉMULATEUR PANEL",
         "kind": "panel",
+        "device_group": "emulator",
         "plans": [
             {"id": "emu_1j", "duration": "1 jour", "price_htg": 701, "profit_htg": 200, "supplier_htg": 501},
             {"id": "emu_15j", "duration": "15 jours", "price_htg": 1404, "profit_htg": 400, "supplier_htg": 1004},
             {"id": "emu_30j", "duration": "30 jours", "price_htg": 2584, "profit_htg": 750, "supplier_htg": 1834},
             {"id": "emu_perm", "duration": "Permanent", "price_htg": 14331, "profit_htg": 2500, "supplier_htg": 11831},
+        ],
+    },
+    {
+        "category": "VPN",
+        "kind": "vpn",
+        "device_group": "vpn",
+        "plans": [
+            {"id": "vpn_std_android_1j", "label": "Standard Android", "duration": "1 jour", "price_htg": 405, "profit_htg": 120, "supplier_htg": 285},
+            {"id": "vpn_std_android_7j", "label": "Standard Android", "duration": "7 jours", "price_htg": 405, "profit_htg": 120, "supplier_htg": 285},
+            {"id": "vpn_std_iphone_1j", "label": "Standard iPhone", "duration": "1 jour", "price_htg": 450, "profit_htg": 130, "supplier_htg": 320},
+            {"id": "vpn_std_iphone_7j", "label": "Standard iPhone", "duration": "7 jours", "price_htg": 450, "profit_htg": 130, "supplier_htg": 320},
+            {"id": "vpn_vip_android_1j", "label": "VIP Pro Android", "duration": "1 jour", "price_htg": 600, "profit_htg": 180, "supplier_htg": 420},
+            {"id": "vpn_vip_android_7j", "label": "VIP Pro Android", "duration": "7 jours", "price_htg": 600, "profit_htg": 180, "supplier_htg": 420},
+            {"id": "vpn_vip_iphone_1j", "label": "VIP Pro iPhone", "duration": "1 jour", "price_htg": 650, "profit_htg": 200, "supplier_htg": 450},
+            {"id": "vpn_vip_iphone_7j", "label": "VIP Pro iPhone", "duration": "7 jours", "price_htg": 650, "profit_htg": 200, "supplier_htg": 450},
         ],
     },
 ]
@@ -104,6 +138,7 @@ async def init_storage():
                         email TEXT UNIQUE NOT NULL,
                         name TEXT NOT NULL,
                         password_hash TEXT NOT NULL,
+                        provider TEXT DEFAULT 'email',
                         token TEXT UNIQUE NOT NULL,
                         created_at BIGINT NOT NULL
                     );
@@ -118,9 +153,10 @@ async def init_storage():
                         profit_htg DOUBLE PRECISION NOT NULL,
                         supplier_htg DOUBLE PRECISION NOT NULL,
                         transcode TEXT NOT NULL,
+                        proof_path TEXT DEFAULT '',
                         status TEXT NOT NULL,
                         delivered_once INTEGER DEFAULT 0,
-                        delivery_html TEXT DEFAULT '',
+                        delivery_json TEXT DEFAULT '',
                         created_at BIGINT NOT NULL
                     );
                     CREATE TABLE IF NOT EXISTS notifications (
@@ -128,13 +164,14 @@ async def init_storage():
                         user_id INTEGER NOT NULL,
                         title TEXT NOT NULL,
                         message TEXT NOT NULL,
-                        delivery TEXT DEFAULT '',
+                        delivery_json TEXT DEFAULT '',
                         created_at BIGINT NOT NULL
                     );
                     CREATE TABLE IF NOT EXISTS gifts (
                         id SERIAL PRIMARY KEY,
                         title TEXT NOT NULL,
                         code TEXT NOT NULL,
+                        validity TEXT DEFAULT 'Actif',
                         created_at BIGINT NOT NULL
                     );
                     CREATE TABLE IF NOT EXISTS reviews (
@@ -142,6 +179,7 @@ async def init_storage():
                         author TEXT NOT NULL,
                         stars INTEGER NOT NULL,
                         comment TEXT NOT NULL,
+                        approved INTEGER DEFAULT 1,
                         created_at BIGINT NOT NULL
                     );
                     CREATE TABLE IF NOT EXISTS site_config (
@@ -149,6 +187,10 @@ async def init_storage():
                         value TEXT NOT NULL
                     );
                 """)
+                await conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS provider TEXT DEFAULT 'email'")
+                await conn.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS proof_path TEXT DEFAULT ''")
+                await conn.execute("ALTER TABLE gifts ADD COLUMN IF NOT EXISTS validity TEXT DEFAULT 'Actif'")
+                await conn.execute("ALTER TABLE reviews ADD COLUMN IF NOT EXISTS approved INTEGER DEFAULT 1")
             return
         except Exception as exc:
             log.warning("PostgreSQL indisponible, repli SQLite : %s", exc)
@@ -161,6 +203,7 @@ async def init_storage():
                 email TEXT UNIQUE NOT NULL,
                 name TEXT NOT NULL,
                 password_hash TEXT NOT NULL,
+                provider TEXT DEFAULT 'email',
                 token TEXT UNIQUE NOT NULL,
                 created_at INTEGER NOT NULL
             );
@@ -175,9 +218,10 @@ async def init_storage():
                 profit_htg REAL NOT NULL,
                 supplier_htg REAL NOT NULL,
                 transcode TEXT NOT NULL,
+                proof_path TEXT DEFAULT '',
                 status TEXT NOT NULL,
                 delivered_once INTEGER DEFAULT 0,
-                delivery_html TEXT DEFAULT '',
+                delivery_json TEXT DEFAULT '',
                 created_at INTEGER NOT NULL
             );
             CREATE TABLE IF NOT EXISTS notifications (
@@ -185,13 +229,14 @@ async def init_storage():
                 user_id INTEGER NOT NULL,
                 title TEXT NOT NULL,
                 message TEXT NOT NULL,
-                delivery TEXT DEFAULT '',
+                delivery_json TEXT DEFAULT '',
                 created_at INTEGER NOT NULL
             );
             CREATE TABLE IF NOT EXISTS gifts (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 title TEXT NOT NULL,
                 code TEXT NOT NULL,
+                validity TEXT DEFAULT 'Actif',
                 created_at INTEGER NOT NULL
             );
             CREATE TABLE IF NOT EXISTS reviews (
@@ -199,6 +244,7 @@ async def init_storage():
                 author TEXT NOT NULL,
                 stars INTEGER NOT NULL,
                 comment TEXT NOT NULL,
+                approved INTEGER DEFAULT 1,
                 created_at INTEGER NOT NULL
             );
             CREATE TABLE IF NOT EXISTS site_config (
@@ -208,7 +254,7 @@ async def init_storage():
         """)
 
 
-def _to_pg_sql(sql: str) -> str:
+def _to_pg(sql: str) -> str:
     idx = 0
     out = []
     for ch in sql:
@@ -223,7 +269,7 @@ def _to_pg_sql(sql: str) -> str:
 async def db_fetchrow(sql: str, params: tuple = ()):
     if pg_pool:
         async with pg_pool.acquire() as conn:
-            row = await conn.fetchrow(_to_pg_sql(sql), *params)
+            row = await conn.fetchrow(_to_pg(sql), *params)
             return dict(row) if row else None
     with get_sqlite() as conn:
         row = conn.execute(sql, params).fetchone()
@@ -233,7 +279,7 @@ async def db_fetchrow(sql: str, params: tuple = ()):
 async def db_fetchall(sql: str, params: tuple = ()) -> list[dict]:
     if pg_pool:
         async with pg_pool.acquire() as conn:
-            rows = await conn.fetch(_to_pg_sql(sql), *params)
+            rows = await conn.fetch(_to_pg(sql), *params)
             return [dict(r) for r in rows]
     with get_sqlite() as conn:
         rows = conn.execute(sql, params).fetchall()
@@ -246,7 +292,7 @@ async def db_execute(sql: str, params: tuple = ()) -> int:
         if q.upper().startswith("INSERT INTO") and "RETURNING" not in q.upper():
             q = q.rstrip(";") + " RETURNING id"
         async with pg_pool.acquire() as conn:
-            row = await conn.fetchrow(_to_pg_sql(q), *params)
+            row = await conn.fetchrow(_to_pg(q), *params)
             return int(row["id"]) if row and "id" in row else 0
     with get_sqlite() as conn:
         cur = conn.execute(sql, params)
@@ -280,23 +326,25 @@ async def get_catalog() -> list[dict]:
                 return data
         except Exception:
             pass
-    return UNIFIED_CATALOG
+    return OFFICIAL_CATALOG
 
 
-def match_plan(catalog: list[dict], category: str, duration: str) -> tuple[dict | None, str]:
+def find_plan(catalog: list[dict], plan_id: str, category: str, duration: str) -> tuple[dict | None, dict | None]:
     for cat in catalog:
         if cat.get("category") == category:
-            kind = cat.get("kind", "panel")
+            for p in cat.get("plans", []):
+                if plan_id and p.get("id") == plan_id:
+                    return p, cat
+                if p.get("duration") == duration and not plan_id:
+                    return p, cat
             for p in cat.get("plans", []):
                 if p.get("duration") == duration:
-                    return p, kind
-    return None, "panel"
+                    return p, cat
+    return None, None
 
 
 def get_authorized_admin() -> str | None:
-    if ENV_ALLOWED_ADMINS:
-        return ENV_ALLOWED_ADMINS[0]
-    return None
+    return ENV_ALLOWED_ADMINS[0] if ENV_ALLOWED_ADMINS else None
 
 
 def is_admin(chat_id: int) -> bool:
@@ -304,58 +352,76 @@ def is_admin(chat_id: int) -> bool:
     return adm is not None and str(chat_id) == adm
 
 
-def build_delivery_html(kind: str, duration: str, main_link: str, video_link: str, panel_key: str = "") -> str:
+def admin_reply_keyboard() -> ReplyKeyboardMarkup:
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text="🎁 Cadeau Pass"), KeyboardButton(text="🔗 Lien / Vidéo")],
+            [KeyboardButton(text="📢 Annonce"), KeyboardButton(text="📊 Finances")],
+            [KeyboardButton(text="📦 Commandes"), KeyboardButton(text="💾 Sauvegarde")],
+        ],
+        resize_keyboard=True,
+        is_persistent=True,
+    )
+
+
+def build_delivery_obj(kind: str, order_id: int, duration: str, main_link: str, video_link: str, instructions: str, panel_key: str = "") -> dict:
     if kind == "vpn":
-        return (
-            f"<div><strong>Lien du VPN</strong> : <a href='{main_link}' target='_blank' style='color:#f5c451;'>{main_link}</a></div>"
-            f"<div style='margin-top:6px;'><strong>Voici le lien de la vidéo pour savoir comment activer votre panel ou VPN</strong> : <a href='{video_link}' target='_blank' style='color:#f5c451;'>{video_link}</a></div>"
-        )
-    key_display = f"{panel_key} (Durée : {duration})" if panel_key else f"Durée : {duration}"
+        return {
+            "kind": "vpn",
+            "order_id": order_id,
+            "link_title": "LIEN DU VPN",
+            "link_url": main_link,
+            "video_title": "VIDÉO D'INSTALLATION",
+            "video_url": video_link,
+            "duration": duration,
+            "instructions": instructions,
+        }
+    return {
+        "kind": "panel",
+        "order_id": order_id,
+        "key_title": "KEY DU PANEL",
+        "panel_key": panel_key,
+        "duration": duration,
+        "timer_info": f"Durée : {duration} · Chronomètre actif dès activation",
+        "link_title": "LIEN DU PANEL",
+        "link_url": main_link,
+        "video_title": "VIDÉO D'INSTALLATION",
+        "video_url": video_link,
+        "instructions": instructions,
+    }
+
+
+def format_panel_telegram_text(order_id: int, panel_key: str, duration: str, panel_link: str, video_link: str) -> str:
     return (
-        f"<div><strong>Lien du Panel</strong> : <a href='{main_link}' target='_blank' style='color:#f5c451;'>{main_link}</a></div>"
-        f"<div style='margin-top:4px;'><strong>Key du Panel</strong> : <span>{key_display}</span></div>"
-        f"<div style='margin-top:6px;'><strong>Voici le lien de la vidéo pour savoir comment activer votre panel ou VPN</strong> : <a href='{video_link}' target='_blank' style='color:#f5c451;'>{video_link}</a></div>"
+        f"🔑 **KEY DU PANEL** (Commande #{order_id})\n"
+        f"`{panel_key}`\n"
+        f"⏱️ Durée / Chronomètre : {duration}\n\n"
+        f"🔗 **LIEN DU PANEL** : {panel_link}\n"
+        f"🎬 **VIDÉO D'INSTALLATION** : {video_link}"
     )
 
 
-def admin_keyboard() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(text="📊 FINANCES", callback_data="adm:stats"),
-                InlineKeyboardButton(text="🎁 Cadeau Pass", callback_data="adm:gift"),
-            ],
-            [
-                InlineKeyboardButton(text="🔗 Liens", callback_data="adm:links"),
-                InlineKeyboardButton(text="📢 Annonce", callback_data="adm:annonce"),
-            ],
-            [
-                InlineKeyboardButton(text="📦 Commandes", callback_data="adm:orders"),
-                InlineKeyboardButton(text="💾 Export JSON", callback_data="adm:export"),
-            ],
-        ]
-    )
-
-
-async def notify_admin_new_order(order_id: int, client_name: str, phone: str, summary: str, total_htg: float, transcode: str, date_label: str, photo_bytes: bytes | None, photo_name: str):
+async def notify_admin_order(order_id: int, client_name: str, phone: str, summary: str, total_htg: float, transcode: str, date_label: str, photo_bytes: bytes | None, photo_name: str):
     if not bot:
         return
     adm = get_authorized_admin()
     if not adm:
         return
+    natcash = await get_cfg("merchant_natcash", MERCHANT_NATCASH)
     kb = InlineKeyboardMarkup(
         inline_keyboard=[
             [
-                InlineKeyboardButton(text="Approuver", callback_data=f"ord:approve:{order_id}"),
-                InlineKeyboardButton(text="Refuser", callback_data=f"ord:reject:{order_id}"),
+                InlineKeyboardButton(text="Approuver", callback_data=f"ord:ok:{order_id}"),
+                InlineKeyboardButton(text="Refuser", callback_data=f"ord:no:{order_id}"),
             ]
         ]
     )
     txt = (
-        f"🆕 Commande #{order_id} ({date_label})\n"
+        f"🆕 Commande #{order_id}\n"
+        f"• Date & heure : {date_label}\n"
         f"• Client : {client_name}\n"
-        f"• Numéro NatCash : {phone} (vers {MERCHANT_NATCASH})\n"
-        f"• Articles : {summary}\n"
+        f"• Numéro NatCash : {phone} (vers {natcash})\n"
+        f"• Offres : {summary}\n"
         f"• Montant : {total_htg:.0f} HTG\n"
         f"• Transcode (12 chiffres) : {transcode}"
     )
@@ -365,14 +431,14 @@ async def notify_admin_new_order(order_id: int, client_name: str, phone: str, su
         else:
             await bot.send_message(chat_id=int(adm), text=txt, reply_markup=kb)
     except Exception as exc:
-        log.warning("Erreur envoi commande admin : %s", exc)
+        log.warning("Erreur notification admin : %s", exc)
 
 
-# ───────────────────────────── Routes HTTP ─────────────────────────────
 async def handle_index(request: web.Request):
-    if HTML_PATH.exists():
-        return web.FileResponse(HTML_PATH)
-    return web.Response(text="SHADOW PASS prêt", status=200)
+    html_file = resolve_html_path()
+    if html_file:
+        return web.FileResponse(html_file)
+    return web.Response(text="SHADOW PASS actif", status=200)
 
 
 async def handle_health(request: web.Request):
@@ -385,17 +451,15 @@ async def api_register(request: web.Request):
     name = (data.get("name") or "").strip()
     password = data.get("password") or ""
     if "@" not in email or len(name) < 2 or len(password) < 4:
-        return web.json_response({"ok": False, "error": "E-mail, nom/identifiant et mot de passe (min. 4 caractères) requis."}, status=400)
-    existing = await db_fetchrow("SELECT id FROM users WHERE email = ?", (email,))
-    if existing:
-        return web.json_response({"ok": False, "error": "Cet e-mail existe déjà."}, status=400)
+        return web.json_response({"ok": False, "error": "E-mail, nom/identifiant et mot de passe (4+ caractères) requis."}, status=400)
+    if await db_fetchrow("SELECT id FROM users WHERE email = ?", (email,)):
+        return web.json_response({"ok": False, "error": "Cet e-mail est déjà enregistré."}, status=400)
     token = secrets.token_urlsafe(24)
-    now = int(time.time())
     uid = await db_execute(
-        "INSERT INTO users (email, name, password_hash, token, created_at) VALUES (?, ?, ?, ?, ?)",
-        (email, name, hash_password(password), token, now),
+        "INSERT INTO users (email, name, password_hash, provider, token, created_at) VALUES (?, ?, ?, 'email', ?, ?)",
+        (email, name, hash_password(password), token, int(time.time())),
     )
-    return web.json_response({"ok": True, "token": token, "user": {"id": uid, "email": email, "name": name}})
+    return web.json_response({"ok": True, "token": token, "user": {"id": uid, "email": email, "name": name, "status": "Actif"}})
 
 
 async def api_login(request: web.Request):
@@ -404,23 +468,68 @@ async def api_login(request: web.Request):
     password = data.get("password") or ""
     row = await db_fetchrow("SELECT id, email, name, password_hash, token FROM users WHERE email = ?", (email,))
     if not row or row["password_hash"] != hash_password(password):
-        return web.json_response({"ok": False, "error": "Identifiants invalides."}, status=401)
-    return web.json_response({"ok": True, "token": row["token"], "user": {"id": row["id"], "email": row["email"], "name": row["name"]}})
+        return web.json_response({"ok": False, "error": "E-mail ou mot de passe incorrect."}, status=401)
+    return web.json_response({"ok": True, "token": row["token"], "user": {"id": row["id"], "email": row["email"], "name": row["name"], "status": "Actif"}})
+
+
+async def api_google_auth(request: web.Request):
+    data = await request.json()
+    id_token = (data.get("id_token") or "").strip()
+    if not id_token:
+        return web.json_response({"ok": False, "error": "Jeton Google manquant."}, status=400)
+    try:
+        url = "https://oauth2.googleapis.com/tokeninfo?" + urlencode({"id_token": id_token})
+        with urlopen(url, timeout=8) as resp:
+            info = json.loads(resp.read().decode("utf-8"))
+        if GOOGLE_CLIENT_ID and info.get("aud") != GOOGLE_CLIENT_ID:
+            return web.json_response({"ok": False, "error": "Audience Google invalide."}, status=401)
+        if str(info.get("email_verified", "")).lower() != "true":
+            return web.json_response({"ok": False, "error": "E-mail Google non vérifié."}, status=401)
+        email = (info.get("email") or "").strip().lower()
+        name = (info.get("name") or email.split("@")[0]).strip()
+    except Exception as exc:
+        return web.json_response({"ok": False, "error": f"Vérification Google échouée : {exc}"}, status=401)
+
+    existing = await db_fetchrow("SELECT id, email, name, token FROM users WHERE email = ?", (email,))
+    if existing:
+        return web.json_response({"ok": True, "token": existing["token"], "user": {"id": existing["id"], "email": existing["email"], "name": existing["name"], "status": "Google Vérifié"}})
+
+    token = secrets.token_urlsafe(24)
+    uid = await db_execute(
+        "INSERT INTO users (email, name, password_hash, provider, token, created_at) VALUES (?, ?, ?, 'google', ?, ?)",
+        (email, name, hash_password(secrets.token_hex(16)), token, int(time.time())),
+    )
+    return web.json_response({"ok": True, "token": token, "user": {"id": uid, "email": email, "name": name, "status": "Google Vérifié"}})
 
 
 async def api_me(request: web.Request):
     token = request.headers.get("Authorization", "").replace("Bearer ", "").strip()
-    if not token:
-        return web.json_response({"ok": False}, status=401)
-    row = await db_fetchrow("SELECT id, email, name FROM users WHERE token = ?", (token,))
+    row = await db_fetchrow("SELECT id, email, name, provider FROM users WHERE token = ?", (token,)) if token else None
     if not row:
         return web.json_response({"ok": False}, status=401)
-    return web.json_response({"ok": True, "user": row})
+    return web.json_response({"ok": True, "user": {"id": row["id"], "email": row["email"], "name": row["name"], "status": "Google Vérifié" if row.get("provider") == "google" else "Actif"}})
 
 
 async def api_state(request: web.Request):
-    gifts = await db_fetchall("SELECT id, title, code FROM gifts ORDER BY id DESC")
-    reviews = await db_fetchall("SELECT id, author, stars, comment, created_at FROM reviews ORDER BY id DESC LIMIT 50")
+    catalog = await get_catalog()
+    public_catalog = [
+        {
+            "category": cat["category"],
+            "kind": cat.get("kind", "panel"),
+            "plans": [
+                {
+                    "id": p["id"],
+                    "label": p.get("label", p["duration"]),
+                    "duration": p["duration"],
+                    "price_htg": p["price_htg"],
+                }
+                for p in cat.get("plans", [])
+            ],
+        }
+        for cat in catalog
+    ]
+    gifts = await db_fetchall("SELECT id, title, code, validity FROM gifts ORDER BY id DESC")
+    reviews = await db_fetchall("SELECT id, author, stars, comment, created_at FROM reviews WHERE COALESCE(approved, 1) = 1 ORDER BY id DESC LIMIT 100")
     rev_formatted = [
         {
             "id": r["id"],
@@ -431,23 +540,25 @@ async def api_state(request: web.Request):
         }
         for r in reviews
     ]
-    total_stars = sum(int(r["stars"]) for r in reviews)
     return web.json_response({
         "ok": True,
-        "announcement": await get_cfg("announcement", "SHADOW PASS — Pass Android Panel, Pass iPhone Panel & Pass Émulateur Panel · NatCash +509 56466804."),
+        "googleClientId": GOOGLE_CLIENT_ID,
+        "announcement": await get_cfg("announcement", "SHADOW PASS — Pass Android Panel, Pass iPhone Panel, Pass Émulateur Panel & VPN · NatCash +509 56466804."),
+        "merchantNatcash": await get_cfg("merchant_natcash", MERCHANT_NATCASH),
         "telegramUrl": await get_cfg("telegram_url", DEFAULT_TELEGRAM_URL),
+        "catalog": public_catalog,
         "gifts": gifts,
         "reviews": rev_formatted,
-        "totalStars": total_stars,
+        "totalStars": sum(int(r["stars"]) for r in reviews),
         "totalReviews": len(reviews),
     })
 
 
 async def api_create_order(request: web.Request):
     token = request.headers.get("Authorization", "").replace("Bearer ", "").strip()
-    user = await db_fetchrow("SELECT id, name FROM users WHERE token = ?", (token,))
+    user = await db_fetchrow("SELECT id, name FROM users WHERE token = ?", (token,)) if token else None
     if not user:
-        return web.json_response({"ok": False, "error": "Connexion requise."}, status=401)
+        return web.json_response({"ok": False, "error": "Veuillez vous connecter."}, status=401)
 
     photo_bytes = None
     photo_name = "preuve.jpg"
@@ -478,7 +589,7 @@ async def api_create_order(request: web.Request):
     if len(client_name) < 2 or len(phone) != 8:
         return web.json_response({"ok": False, "error": "Nom du client et numéro NatCash à 8 chiffres requis."}, status=400)
     if len(transcode) != 12:
-        return web.json_response({"ok": False, "error": "Le transcode NatCash doit comporter 12 chiffres."}, status=400)
+        return web.json_response({"ok": False, "error": "Le transcode NatCash doit contenir exactement 12 chiffres."}, status=400)
     if not isinstance(items, list) or not items:
         return web.json_response({"ok": False, "error": "Panier vide."}, status=400)
 
@@ -489,78 +600,105 @@ async def api_create_order(request: web.Request):
     parts = []
 
     for it in items:
+        plan_id = str(it.get("id") or "")
         cat = str(it.get("category") or "")
         dur = str(it.get("duration") or "")
         qty = max(1, int(it.get("qty") or 1))
-        plan, _ = match_plan(catalog, cat, dur)
+        plan, _ = find_plan(catalog, plan_id, cat, dur)
         if not plan:
             return web.json_response({"ok": False, "error": f"Offre invalide : {cat} ({dur})."}, status=400)
         total_htg += float(plan["price_htg"]) * qty
         profit_htg += float(plan.get("profit_htg", 0)) * qty
         supplier_htg += float(plan.get("supplier_htg", 0)) * qty
-        parts.append(f"{cat} ({dur}) x{qty}")
+        lbl = plan.get("label") or dur
+        parts.append(f"{cat} — {lbl} ({dur}) x{qty}")
 
-    summary = ", ".join(parts)
     now = int(time.time())
     date_label = time.strftime("%d/%m/%Y %H:%M", time.localtime(now))
+    summary = ", ".join(parts)
+
+    proof_rel = ""
+    if photo_bytes:
+        ext = Path(photo_name).suffix.lower() or ".jpg"
+        safe_name = f"proof_{now}_{secrets.token_hex(4)}{ext[:8]}"
+        (MEDIA_DIR / safe_name).write_bytes(photo_bytes)
+        proof_rel = f"uploads/{safe_name}"
 
     order_id = await db_execute(
         """
-        INSERT INTO orders (user_id, client_name, phone, summary, items_json, total_htg, profit_htg, supplier_htg, transcode, status, delivered_once, delivery_html, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'En attente', 0, '', ?)
+        INSERT INTO orders (user_id, client_name, phone, summary, items_json, total_htg, profit_htg, supplier_htg, transcode, proof_path, status, delivered_once, delivery_json, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'En attente', 0, '', ?)
         """,
-        (user["id"], client_name, phone, summary, json.dumps(items, ensure_ascii=False), total_htg, profit_htg, supplier_htg, transcode, now),
+        (user["id"], client_name, phone, summary, json.dumps(items, ensure_ascii=False), total_htg, profit_htg, supplier_htg, transcode, proof_rel, now),
     )
 
-    asyncio.create_task(notify_admin_new_order(order_id, client_name, phone, summary, total_htg, transcode, date_label, photo_bytes, photo_name))
+    asyncio.create_task(notify_admin_order(order_id, client_name, phone, summary, total_htg, transcode, date_label, photo_bytes, photo_name))
     return web.json_response({"ok": True, "orderId": order_id, "createdAtLabel": date_label})
 
 
 async def api_client_orders(request: web.Request):
     token = request.headers.get("Authorization", "").replace("Bearer ", "").strip()
-    user = await db_fetchrow("SELECT id FROM users WHERE token = ?", (token,))
+    user = await db_fetchrow("SELECT id FROM users WHERE token = ?", (token,)) if token else None
     if not user:
         return web.json_response({"ok": False}, status=401)
 
     rows = await db_fetchall("SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC", (user["id"],))
-    notifs = await db_fetchall("SELECT * FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT 30", (user["id"],))
+    notifs = await db_fetchall("SELECT * FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT 40", (user["id"],))
 
-    formatted_orders = []
+    orders_out = []
     for r in rows:
-        is_approved = r["status"] in ("Approuvé", "Livré")
-        formatted_orders.append({
+        deliv_obj = None
+        if r["status"] in ("Approuvé", "Livré") and r["delivery_json"]:
+            try:
+                deliv_obj = json.loads(r["delivery_json"])
+            except Exception:
+                deliv_obj = None
+        orders_out.append({
             "id": r["id"],
             "summary": r["summary"],
             "total_htg": r["total_htg"],
             "transcode": r["transcode"],
             "status": r["status"],
-            "waitingMessage": "Paiement approuvé — veuillez patienter quelques instants pour recevoir votre accès." if r["status"] == "Approuvé" else "",
-            "deliveryHtml": r["delivery_html"] if is_approved and r["delivery_html"] else "",
+            "waitingMessage": "Paiement validé — votre livraison arrive, veuillez patienter quelques instants." if r["status"] == "Approuvé" else "",
+            "delivery": deliv_obj,
             "date": time.strftime("%d/%m/%Y %H:%M", time.localtime(int(r["created_at"]))),
         })
 
-    formatted_notifs = [
-        {
+    notifs_out = []
+    for n in notifs:
+        d_obj = None
+        if n["delivery_json"]:
+            try:
+                d_obj = json.loads(n["delivery_json"])
+            except Exception:
+                d_obj = None
+        notifs_out.append({
             "id": n["id"],
             "title": n["title"],
             "message": n["message"],
-            "delivery": n["delivery"] or "",
+            "delivery": d_obj,
             "date": time.strftime("%d/%m/%Y %H:%M", time.localtime(int(n["created_at"]))),
-        }
-        for n in notifs
-    ]
-    return web.json_response({"ok": True, "orders": formatted_orders, "notifications": formatted_notifs})
+        })
+
+    return web.json_response({"ok": True, "orders": orders_out, "notifications": notifs_out})
 
 
 async def api_create_review(request: web.Request):
+    ip = request.remote or "anon"
+    now = int(time.time())
+    if now - REVIEW_SPAM_GUARD.get(ip, 0) < 15:
+        return web.json_response({"ok": False, "error": "Patientez quelques secondes avant de publier un nouvel avis."}, status=429)
+
     data = await request.json()
     author = (data.get("author") or "").strip()
     comment = (data.get("comment") or "").strip()
     stars = int(data.get("stars") or 5)
-    if not author or not comment or stars < 1 or stars > 5:
-        return web.json_response({"ok": False, "error": "Auteur, commentaire et note (1 à 5 étoiles) requis."}, status=400)
-    await db_execute("INSERT INTO reviews (author, stars, comment, created_at) VALUES (?, ?, ?, ?)", (author[:50], stars, comment[:400], int(time.time())))
-    reviews = await db_fetchall("SELECT id, author, stars, comment, created_at FROM reviews ORDER BY id DESC LIMIT 50")
+    if len(author) < 2 or len(comment) < 3 or stars < 1 or stars > 5:
+        return web.json_response({"ok": False, "error": "Pseudonyme, commentaire et note de 1 à 5 étoiles requis."}, status=400)
+
+    REVIEW_SPAM_GUARD[ip] = now
+    await db_execute("INSERT INTO reviews (author, stars, comment, approved, created_at) VALUES (?, ?, ?, 1, ?)", (author[:50], stars, comment[:400], now))
+    reviews = await db_fetchall("SELECT id, author, stars, comment, created_at FROM reviews WHERE COALESCE(approved, 1) = 1 ORDER BY id DESC LIMIT 100")
     rev_formatted = [
         {"id": r["id"], "author": r["author"], "stars": int(r["stars"]), "comment": r["comment"], "date": time.strftime("%d/%m/%Y %H:%M", time.localtime(int(r["created_at"])))}
         for r in reviews
@@ -573,26 +711,83 @@ async def api_create_review(request: web.Request):
 @dp.message(Command("menu"))
 async def cmd_menu(message: Message):
     if not is_admin(message.chat.id):
-        await message.answer("🔒 Accès refusé.")
+        await message.answer("🔒 Accès réservé à l'administrateur.")
         return
-    await message.answer("🎛️ Menu SHADOW PASS :", reply_markup=admin_keyboard())
+    await message.answer("🎛️ Menu Administrateur SHADOW PASS :", reply_markup=admin_reply_keyboard())
 
 
 @dp.message(Command("admin"))
 async def cmd_admin(message: Message):
     code = (message.text or "")[len("/admin"):].strip().lower()
     if code != ADMIN_PIN:
-        await message.answer("🔒 PIN invalide.")
+        await message.answer("🔒 Code PIN invalide.")
         return
-    await message.answer(f"✅ Admin vérifié (ID : {message.chat.id}).", reply_markup=admin_keyboard())
+    await message.answer("✅ Accès administrateur confirmé.", reply_markup=admin_reply_keyboard())
+
+
+async def build_finances_report() -> str:
+    rows = await db_fetchall("SELECT * FROM orders WHERE status IN ('Approuvé', 'Livré') ORDER BY id DESC")
+    today_key = time.strftime("%Y-%m-%d", time.localtime(int(time.time())))
+
+    today_orders = 0
+    today_users = set()
+    sales_android = 0.0
+    sales_iphone = 0.0
+    sales_emulator = 0.0
+    sales_vpn = 0.0
+    total_collected = 0.0
+    total_supplier = 0.0
+    total_profit = 0.0
+    by_day: dict[str, float] = {}
+
+    for r in rows:
+        ts = int(r["created_at"])
+        day_str = time.strftime("%Y-%m-%d", time.localtime(ts))
+        amt = float(r["total_htg"] or 0)
+        sup = float(r["supplier_htg"] or 0)
+        prof = float(r["profit_htg"] or 0)
+        summ = (r["summary"] or "").upper()
+
+        total_collected += amt
+        total_supplier += sup
+        total_profit += prof
+        by_day[day_str] = by_day.get(day_str, 0.0) + amt
+
+        if day_str == today_key:
+            today_orders += 1
+            today_users.add(r["user_id"])
+
+        if "ANDROID" in summ and "VPN" not in summ:
+            sales_android += amt
+        elif "IPHONE" in summ and "VPN" not in summ:
+            sales_iphone += amt
+        elif "ÉMULATEUR" in summ or "EMULATEUR" in summ:
+            sales_emulator += amt
+        if "VPN" in summ:
+            sales_vpn += amt
+
+    history_lines = [f"  • {d} : {val:.0f} HTG" for d, val in sorted(by_day.items(), reverse=True)[:10]] or ["  • Aucune vente"]
+    return (
+        "📊 **FINANCES SHADOW PASS** (Commandes approuvées/payées)\n"
+        f"• Commandes aujourd'hui : {today_orders}\n"
+        f"• Clients ayant commandé aujourd'hui : {len(today_users)}\n"
+        f"• Ventes Android : {sales_android:.0f} HTG\n"
+        f"• Ventes iPhone : {sales_iphone:.0f} HTG\n"
+        f"• Ventes Émulateur : {sales_emulator:.0f} HTG\n"
+        f"• Ventes VPN : {sales_vpn:.0f} HTG\n"
+        f"• Total réellement encaissé : {total_collected:.0f} HTG\n"
+        f"• Coût total fournisseur : {total_supplier:.0f} HTG\n"
+        f"• Bénéfice net privé admin : {total_profit:.0f} HTG\n"
+        "📅 Historique quotidien :\n" + "\n".join(history_lines)
+    )
 
 
 @dp.callback_query(F.data.startswith("ord:"))
-async def cb_order_action(callback: CallbackQuery):
+async def cb_order_decision(callback: CallbackQuery):
     if not is_admin(callback.message.chat.id):
         await callback.answer("Accès refusé.", show_alert=True)
         return
-    _, action, order_id_str = callback.data.split(":", 2)
+    _, decision, order_id_str = callback.data.split(":", 2)
     order_id = int(order_id_str)
     order = await db_fetchrow("SELECT * FROM orders WHERE id = ?", (order_id,))
     if not order:
@@ -603,152 +798,153 @@ async def cb_order_action(callback: CallbackQuery):
         return
 
     now = int(time.time())
-    if action == "reject":
+    if decision == "no":
         await db_execute("UPDATE orders SET status = 'Refusé' WHERE id = ?", (order_id,))
         await db_execute(
-            "INSERT INTO notifications (user_id, title, message, delivery, created_at) VALUES (?, ?, ?, '', ?)",
-            (order["user_id"], f"Commande #{order_id} refusée", "Votre paiement n'a pas pu être validé.", now),
+            "INSERT INTO notifications (user_id, title, message, delivery_json, created_at) VALUES (?, ?, ?, '', ?)",
+            (order["user_id"], f"Commande #{order_id} refusée", "Votre paiement n'a pas été validé.", now),
         )
-        await callback.answer("Refusée.")
+        await callback.answer("Commande refusée.")
         return
 
     await db_execute("UPDATE orders SET status = 'Approuvé' WHERE id = ?", (order_id,))
     await db_execute(
-        "INSERT INTO notifications (user_id, title, message, delivery, created_at) VALUES (?, ?, ?, '', ?)",
-        (order["user_id"], f"Commande #{order_id} approuvée", "Paiement approuvé : veuillez patienter quelques instants pour recevoir votre accès.", now),
+        "INSERT INTO notifications (user_id, title, message, delivery_json, created_at) VALUES (?, ?, ?, '', ?)",
+        (order["user_id"], f"Commande #{order_id} approuvée", "Paiement validé — votre livraison arrive, veuillez patienter quelques instants.", now),
     )
 
-    is_vpn = "VPN" in (order["summary"] or "").upper() and "PANEL" not in (order["summary"] or "").upper()
-    if is_vpn:
+    summ = (order["summary"] or "").upper()
+    is_vpn_only = "VPN" in summ and "PANEL" not in summ
+    if is_vpn_only:
         vpn_link = await get_cfg("default_vpn_link", DEFAULT_VPN_LINK)
-        vid_link = await get_cfg("default_video_link", DEFAULT_VIDEO_LINK)
-        html_deliv = build_delivery_html("vpn", "Permanent", vpn_link, vid_link)
-        await db_execute("UPDATE orders SET status = 'Livré', delivered_once = 1, delivery_html = ? WHERE id = ?", (html_deliv, order_id))
+        video_link = await get_cfg("default_video_link", DEFAULT_VIDEO_LINK)
+        instr = await get_cfg("default_instructions", DEFAULT_INSTRUCTIONS)
+        dur = "7 jours" if "7 JOURS" in summ else ("1 jour" if "1 JOUR" in summ else "Standard")
+        deliv = build_delivery_obj("vpn", order_id, dur, vpn_link, video_link, instr)
+        await db_execute("UPDATE orders SET status = 'Livré', delivered_once = 1, delivery_json = ? WHERE id = ?", (json.dumps(deliv, ensure_ascii=False), order_id))
         await db_execute(
-            "INSERT INTO notifications (user_id, title, message, delivery, created_at) VALUES (?, ?, ?, ?, ?)",
-            (order["user_id"], f"Livraison VPN #{order_id}", "Votre accès VPN est disponible.", html_deliv, now),
+            "INSERT INTO notifications (user_id, title, message, delivery_json, created_at) VALUES (?, ?, ?, ?, ?)",
+            (order["user_id"], f"Livraison VPN — Commande #{order_id}", "Votre lien VPN et votre vidéo d'installation sont prêts.", json.dumps(deliv, ensure_ascii=False), now),
         )
         await callback.answer("VPN approuvé et livré.")
-        await callback.message.answer(f"✅ Commande VPN #{order_id} approuvée et livrée au client.")
+        await callback.message.answer(f"✅ Commande VPN #{order_id} approuvée et livrée au client.", reply_markup=admin_reply_keyboard())
     else:
-        PENDING_KEY_DELIVERY[callback.message.chat.id] = order_id
-        await callback.answer("Approuvé — entrez la Key du Panel.")
-        await callback.message.answer(f"✅ Commande Panel #{order_id} approuvée. Veuillez envoyer la **Key du Panel** :")
-
-
-@dp.callback_query(F.data.startswith("adm:"))
-async def cb_admin_menu(callback: CallbackQuery):
-    if not is_admin(callback.message.chat.id):
-        await callback.answer("Accès refusé.", show_alert=True)
-        return
-    act = callback.data.split(":", 1)[1]
-    cid = callback.message.chat.id
-    await callback.answer()
-
-    if act == "stats":
-        row = await db_fetchrow("""
-            SELECT
-                COUNT(*) AS nb,
-                COALESCE(SUM(total_htg), 0) AS ca,
-                COALESCE(SUM(profit_htg), 0) AS benef,
-                COALESCE(SUM(supplier_htg), 0) AS four
-            FROM orders WHERE status IN ('Approuvé', 'Livré')
-        """)
-        distinct_row = await db_fetchrow("SELECT COUNT(DISTINCT user_id) AS nb_clients FROM orders WHERE status IN ('Approuvé', 'Livré')")
-        await callback.message.answer(
-            "📊 FINANCES SHADOW PASS (commandes approuvées)\n"
-            f"• Commandes approuvées : {int(row['nb'])}\n"
-            f"• Clients distincts : {int(distinct_row['nb_clients'])}\n"
-            f"• Total encaissé : {float(row['ca']):.0f} HTG\n"
-            f"• Bénéfice net privé admin : {float(row['benef']):.0f} HTG\n"
-            f"• Coût fournisseur : {float(row['four']):.0f} HTG",
-            reply_markup=admin_keyboard(),
-        )
-    elif act == "gift":
-        ADMIN_WIZARDS[cid] = {"mode": "gift", "step": "title", "data": {}}
-        await callback.message.answer("🎁 Titre du Cadeau Pass public :")
-    elif act == "links":
-        ADMIN_WIZARDS[cid] = {"mode": "links", "step": "main", "data": {}}
-        await callback.message.answer("🔗 Envoyez le lien du Panel / VPN :")
-    elif act == "annonce":
-        ADMIN_WIZARDS[cid] = {"mode": "annonce", "step": "text", "data": {}}
-        await callback.message.answer("📢 Envoyez la nouvelle annonce :")
-    elif act == "orders":
-        rows = await db_fetchall("SELECT id, client_name, summary, total_htg, transcode, status FROM orders ORDER BY id DESC LIMIT 10")
-        txt = "\n".join([f"#{r['id']} {r['client_name']} — {r['summary']} ({float(r['total_htg']):.0f} HTG) [{r['status']}]" for r in rows]) or "Aucune commande."
-        await callback.message.answer(f"📦 Commandes récentes :\n{txt}", reply_markup=admin_keyboard())
-    elif act == "export":
-        payload = {
-            "users": await db_fetchall("SELECT id, email, name, created_at FROM users"),
-            "orders": await db_fetchall("SELECT * FROM orders"),
-            "gifts": await db_fetchall("SELECT * FROM gifts"),
-            "reviews": await db_fetchall("SELECT * FROM reviews"),
-        }
-        doc = BufferedInputFile(json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8"), filename="shadow_pass_backup.json")
-        await callback.message.answer_document(document=doc, caption="💾 Export JSON SHADOW PASS")
+        PENDING_PANEL_KEY[callback.message.chat.id] = {"order_id": order_id, "step": "key", "key": ""}
+        await callback.answer("Approuvé — saisissez la Key du Panel.")
+        await callback.message.answer(f"🔑 Commande Panel #{order_id} approuvée. Veuillez saisir la **Key du Panel** :")
 
 
 @dp.message()
-async def handle_admin_text(message: Message):
+async def handle_admin_messages(message: Message):
     if not is_admin(message.chat.id):
         return
     cid = message.chat.id
     txt = (message.text or "").strip()
+    now = int(time.time())
 
-    if cid in PENDING_KEY_DELIVERY:
-        order_id = PENDING_KEY_DELIVERY.pop(cid)
+    if cid in PENDING_PANEL_KEY:
+        pending = PENDING_PANEL_KEY[cid]
+        order_id = pending["order_id"]
         order = await db_fetchrow("SELECT * FROM orders WHERE id = ?", (order_id,))
         if not order or int(order["delivered_once"] or 0) == 1:
+            PENDING_PANEL_KEY.pop(cid, None)
             return
+
+        if pending["step"] == "key":
+            pending["key"] = txt
+            pending["step"] = "link"
+            await message.answer("🔗 Envoyez le lien du Panel (ou tapez `defaut` pour utiliser le lien configuré) :")
+            return
+
+        panel_key = pending["key"]
+        panel_link = (await get_cfg("default_panel_link", DEFAULT_PANEL_LINK)) if txt.lower() == "defaut" else txt
+        PENDING_PANEL_KEY.pop(cid, None)
+
         dur = "Permanent"
         for d_lbl in ("1 jour", "2 jours", "7 jours", "15 jours", "30 jours", "Permanent"):
             if d_lbl in (order["summary"] or ""):
                 dur = d_lbl
                 break
-        panel_link = await get_cfg("default_panel_link", DEFAULT_PANEL_LINK)
         video_link = await get_cfg("default_video_link", DEFAULT_VIDEO_LINK)
-        html_deliv = build_delivery_html("panel", dur, panel_link, video_link, panel_key=txt)
-        now = int(time.time())
-        await db_execute("UPDATE orders SET status = 'Livré', delivered_once = 1, delivery_html = ? WHERE id = ?", (html_deliv, order_id))
+        instr = await get_cfg("default_instructions", DEFAULT_INSTRUCTIONS)
+        deliv = build_delivery_obj("panel", order_id, dur, panel_link, video_link, instr, panel_key=panel_key)
+
+        await db_execute("UPDATE orders SET status = 'Livré', delivered_once = 1, delivery_json = ? WHERE id = ?", (json.dumps(deliv, ensure_ascii=False), order_id))
         await db_execute(
-            "INSERT INTO notifications (user_id, title, message, delivery, created_at) VALUES (?, ?, ?, ?, ?)",
-            (order["user_id"], f"Key Panel #{order_id} livrée", f"Votre Key ({txt} — Durée : {dur}) est disponible.", html_deliv, now),
+            "INSERT INTO notifications (user_id, title, message, delivery_json, created_at) VALUES (?, ?, ?, ?, ?)",
+            (order["user_id"], f"KEY DU PANEL — Commande #{order_id}", f"Durée : {dur} · Votre Key est disponible.", json.dumps(deliv, ensure_ascii=False), now),
         )
-        await message.answer(f"✅ Key livrée pour la commande #{order_id}.", reply_markup=admin_keyboard())
+        await message.answer(
+            format_panel_telegram_text(order_id, panel_key, dur, panel_link, video_link),
+            reply_markup=admin_reply_keyboard(),
+        )
         return
 
     wiz = ADMIN_WIZARDS.get(cid)
-    if not wiz:
-        return
+    if wiz:
+        mode = wiz["mode"]
+        step = wiz["step"]
+        data = wiz["data"]
+        if mode == "gift":
+            if step == "title":
+                data["title"] = txt
+                wiz["step"] = "code"
+                await message.answer("🔑 Envoyez le code / clé cadeau :")
+                return
+            if step == "code":
+                data["code"] = txt
+                wiz["step"] = "validity"
+                await message.answer("⏳ Envoyez la validité (ex: 24h, 7 jours, Actif) :")
+                return
+            ADMIN_WIZARDS.pop(cid, None)
+            await db_execute("INSERT INTO gifts (title, code, validity, created_at) VALUES (?, ?, ?, ?)", (data["title"], data["code"], txt or "Actif", now))
+            await message.answer("🎁 Cadeau Pass publié dans l'onglet Cadeau Pass.", reply_markup=admin_reply_keyboard())
+            return
 
-    mode = wiz["mode"]
-    step = wiz["step"]
-    data = wiz["data"]
-
-    if mode == "annonce":
-        ADMIN_WIZARDS.pop(cid, None)
-        await set_cfg("announcement", txt)
-        await message.answer("✅ Annonce mise à jour.", reply_markup=admin_keyboard())
-    elif mode == "links":
-        if step == "main":
-            data["main"] = txt
-            wiz["step"] = "video"
-            await message.answer("🎬 Envoyez maintenant le lien de la vidéo d'activation :")
-        else:
+        if mode == "links":
+            if step == "main":
+                data["main"] = txt
+                wiz["step"] = "video"
+                await message.answer("🎬 Envoyez maintenant le lien de la vidéo d'installation :")
+                return
             ADMIN_WIZARDS.pop(cid, None)
             await set_cfg("default_panel_link", data["main"])
             await set_cfg("default_vpn_link", data["main"])
             await set_cfg("default_video_link", txt)
-            await message.answer("✅ Liens enregistrés.", reply_markup=admin_keyboard())
-    elif mode == "gift":
-        if step == "title":
-            data["title"] = txt
-            wiz["step"] = "code"
-            await message.answer("🔑 Envoyez la clé ou le code cadeau public :")
-        else:
+            await message.answer("✅ Liens mis à jour dans la base de données.", reply_markup=admin_reply_keyboard())
+            return
+
+        if mode == "annonce":
             ADMIN_WIZARDS.pop(cid, None)
-            await db_execute("INSERT INTO gifts (title, code, created_at) VALUES (?, ?, ?)", (data["title"], txt, int(time.time())))
-            await message.answer("🎁 Cadeau Pass publié pour tous les clients.", reply_markup=admin_keyboard())
+            await set_cfg("announcement", txt)
+            await message.answer("📢 Annonce mise à jour.", reply_markup=admin_reply_keyboard())
+            return
+
+    if txt == "🎁 Cadeau Pass":
+        ADMIN_WIZARDS[cid] = {"mode": "gift", "step": "title", "data": {}}
+        await message.answer("🎁 Titre du Cadeau Pass :")
+    elif txt == "🔗 Lien / Vidéo":
+        ADMIN_WIZARDS[cid] = {"mode": "links", "step": "main", "data": {}}
+        await message.answer("🔗 Envoyez le lien du Panel / VPN :")
+    elif txt == "📢 Annonce":
+        ADMIN_WIZARDS[cid] = {"mode": "annonce", "step": "text", "data": {}}
+        await message.answer("📢 Envoyez le texte de l'annonce :")
+    elif txt == "📊 Finances":
+        await message.answer(await build_finances_report(), reply_markup=admin_reply_keyboard())
+    elif txt == "📦 Commandes":
+        rows = await db_fetchall("SELECT id, client_name, phone, summary, total_htg, transcode, status FROM orders ORDER BY id DESC LIMIT 12")
+        lines = [f"• #{r['id']} {r['client_name']} (+509 {r['phone']}) — {r['summary']} ({float(r['total_htg']):.0f} HTG) [{r['transcode']}] → {r['status']}" for r in rows]
+        await message.answer("📦 Commandes récentes :\n" + ("\n".join(lines) or "Aucune"), reply_markup=admin_reply_keyboard())
+    elif txt == "💾 Sauvegarde":
+        payload = {
+            "users": await db_fetchall("SELECT id, email, name, provider, created_at FROM users"),
+            "orders": await db_fetchall("SELECT * FROM orders"),
+            "gifts": await db_fetchall("SELECT * FROM gifts"),
+            "reviews": await db_fetchall("SELECT * FROM reviews"),
+            "site_config": await db_fetchall("SELECT * FROM site_config"),
+        }
+        doc = BufferedInputFile(json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8"), filename="shadow_pass_backup.json")
+        await message.answer_document(document=doc, caption="💾 Sauvegarde JSON SHADOW PASS", reply_markup=admin_reply_keyboard())
 
 
 async def run_bot():
@@ -766,11 +962,13 @@ async def run_bot():
 
 async def main():
     await init_storage()
-    app = web.Application(client_max_size=10 * 1024 * 1024)
+    app = web.Application(client_max_size=12 * 1024 * 1024)
     app.router.add_get("/", handle_index)
     app.router.add_get("/health", handle_health)
+    app.router.add_static("/uploads", str(MEDIA_DIR), show_index=False)
     app.router.add_post("/api/auth/register", api_register)
     app.router.add_post("/api/auth/login", api_login)
+    app.router.add_post("/api/auth/google", api_google_auth)
     app.router.add_get("/api/auth/me", api_me)
     app.router.add_get("/api/state", api_state)
     app.router.add_post("/api/orders", api_create_order)
@@ -780,7 +978,7 @@ async def main():
     runner = web.AppRunner(app)
     await runner.setup()
     await web.TCPSite(runner, "0.0.0.0", PORT).start()
-    log.info("SHADOW PASS en ligne sur le port %s", PORT)
+    log.info("SHADOW PASS démarré sur le port %s", PORT)
     await run_bot()
 
 
