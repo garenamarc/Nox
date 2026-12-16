@@ -1,5 +1,4 @@
 import asyncio
-import base64
 import json
 import logging
 import os
@@ -32,9 +31,9 @@ ENV_ALLOWED_ADMINS = [
 ][:MAX_ADMINS]
 
 MERCHANT_NATCASH = "+509 56466804"
-DEFAULT_TELEGRAM_URL = "https://t.me/shadow_pass_support"
-DEFAULT_PANEL_LINK = "https://t.me/shadow_pass_panel"
-DEFAULT_VIDEO_LINK = "https://t.me/shadow_pass_tuto"
+DEFAULT_TELEGRAM_URL = "https://t.me/Kaizen_sensi"
+DEFAULT_PANEL_LINK = "https://t.me/Kaizen_sensi"
+DEFAULT_VIDEO_LINK = "https://t.me/Kaizen_sensi"
 DAILY_BACKUP_SECONDS = 86400
 
 BASE_DIR = Path(__file__).parent
@@ -49,36 +48,26 @@ PENDING_DELIVERY: dict[int, int] = {}
 
 OFFICIAL_CATALOG = [
     {
-        "category": "PASS ANDROID PANEL",
-        "subtitle": "Android — VPN Standard, VIP Pro & durées Pass",
+        "category": "VPN",
+        "subtitle": "VPN — Accès Permanent (sans durée limitée)",
+        "fixed_duration": "Permanent",
         "plans": [
-            {"id": "android_std", "duration": "VPN standard Android", "price_htg": 405, "profit_htg": 150, "supplier_htg": 255},
-            {"id": "android_vip", "duration": "VPN VIP Pro Android", "price_htg": 600, "profit_htg": 250, "supplier_htg": 350},
-            {"id": "android_2d", "duration": "2 jours", "price_htg": 701, "profit_htg": 250, "supplier_htg": 451},
-            {"id": "android_7d", "duration": "7 jours", "price_htg": 1178, "profit_htg": 500, "supplier_htg": 678},
-            {"id": "android_30d", "duration": "30 jours", "price_htg": 2244, "profit_htg": 1000, "supplier_htg": 1244},
-            {"id": "android_perm", "duration": "Permanent", "price_htg": 14331, "profit_htg": 3000, "supplier_htg": 11331},
+            {"id": "vpn_android_std", "label": "VPN Standard Android", "duration": "Permanent", "price_htg": 405, "profit_htg": 150, "supplier_htg": 255},
+            {"id": "vpn_iphone_std", "label": "VPN Standard iPhone", "duration": "Permanent", "price_htg": 450, "profit_htg": 150, "supplier_htg": 300},
+            {"id": "vpn_android_vip", "label": "VPN VIP Pro Android", "duration": "Permanent", "price_htg": 600, "profit_htg": 250, "supplier_htg": 350},
+            {"id": "vpn_iphone_vip", "label": "VPN VIP Pro iPhone", "duration": "Permanent", "price_htg": 650, "profit_htg": 250, "supplier_htg": 400},
         ],
     },
     {
-        "category": "PASS IPHONE PANEL",
-        "subtitle": "iPhone / iOS — VPN Standard, VIP Pro & durées Pass",
+        "category": "PANEL",
+        "subtitle": "Panel — Choisissez votre durée (1 jour à Permanent)",
+        "fixed_duration": None,
         "plans": [
-            {"id": "iphone_std", "duration": "VPN standard iPhone", "price_htg": 450, "profit_htg": 150, "supplier_htg": 300},
-            {"id": "iphone_vip", "duration": "VPN VIP Pro iPhone", "price_htg": 650, "profit_htg": 250, "supplier_htg": 400},
-            {"id": "iphone_1d", "duration": "1 jour", "price_htg": 701, "profit_htg": 250, "supplier_htg": 451},
-            {"id": "iphone_7d", "duration": "7 jours", "price_htg": 1178, "profit_htg": 500, "supplier_htg": 678},
-            {"id": "iphone_perm", "duration": "Permanent", "price_htg": 14310, "profit_htg": 3000, "supplier_htg": 11310},
-        ],
-    },
-    {
-        "category": "PASS ÉMULATEUR PANEL",
-        "subtitle": "Émulateurs PC — Accès Pass & Panel",
-        "plans": [
-            {"id": "emu_1d", "duration": "1 jour", "price_htg": 701, "profit_htg": 250, "supplier_htg": 451},
-            {"id": "emu_15d", "duration": "15 jours", "price_htg": 1404, "profit_htg": 500, "supplier_htg": 904},
-            {"id": "emu_30d", "duration": "30 jours", "price_htg": 2584, "profit_htg": 1000, "supplier_htg": 1584},
-            {"id": "emu_perm", "duration": "Permanent", "price_htg": 14331, "profit_htg": 3000, "supplier_htg": 11331},
+            {"id": "panel_1d", "label": "Panel 1 jour", "duration": "1 jour", "price_htg": 701, "profit_htg": 250, "supplier_htg": 451},
+            {"id": "panel_2d", "label": "Panel 2 jours", "duration": "2 jours", "price_htg": 950, "profit_htg": 350, "supplier_htg": 600},
+            {"id": "panel_7d", "label": "Panel 7 jours", "duration": "7 jours", "price_htg": 1178, "profit_htg": 500, "supplier_htg": 678},
+            {"id": "panel_1m", "label": "Panel 1 mois", "duration": "1 mois", "price_htg": 2244, "profit_htg": 1000, "supplier_htg": 1244},
+            {"id": "panel_perm", "label": "Panel Permanent", "duration": "Permanent", "price_htg": 14331, "profit_htg": 3000, "supplier_htg": 11331},
         ],
     },
 ]
@@ -98,22 +87,15 @@ HTML_PAGE = """<!DOCTYPE html>
       --gold-2: #c68d1e;
       --text: #f6f3ea;
       --muted: #a49e90;
-      --line: rgba(244, 194, 78, 0.22);
+      --line: rgba(244, 194, 78, 0.24);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px 12px 70px; }
+    body { background: var(--bg); color: var(--text); padding: 14px 12px 72px; }
     .container { max-width: 980px; margin: 0 auto; }
 
     .topbar {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 14px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       margin-bottom: 12px;
     }
     .brand { display: flex; align-items: center; gap: 11px; }
@@ -139,9 +121,7 @@ HTML_PAGE = """<!DOCTYPE html>
       padding: 1px 6px; font-size: 0.74rem; font-weight: 900;
     }
 
-    .nav-tabs {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px;
-    }
+    .nav-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
     .nav-tab {
       background: var(--card); color: var(--text); border: 1px solid var(--line);
       border-radius: 10px; padding: 10px 14px; font-size: 0.84rem; font-weight: 800;
@@ -162,20 +142,21 @@ HTML_PAGE = """<!DOCTYPE html>
     .cat-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .cat-btn {
       background: var(--card); color: var(--text); border: 1px solid var(--line);
-      border-radius: 10px; padding: 9px 13px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+      border-radius: 10px; padding: 10px 16px; font-size: 0.86rem; font-weight: 800; cursor: pointer;
     }
     .cat-btn.active { background: var(--gold); color: #07080b; }
 
     .grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
       gap: 12px; margin-bottom: 16px;
     }
     .offer-card {
       background: var(--card); border: 1px solid var(--line); border-radius: 14px;
       padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
     }
-    .offer-cat { font-size: 0.7rem; font-weight: 800; color: var(--gold); text-transform: uppercase; }
+    .offer-cat { font-size: 0.72rem; font-weight: 800; color: var(--gold); text-transform: uppercase; }
     .offer-title { font-size: 1.05rem; font-weight: 800; margin-top: 3px; }
+    .offer-dur { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
     .offer-price { font-size: 1.35rem; font-weight: 900; color: var(--gold); margin-top: 6px; }
 
     .btn-gold {
@@ -192,6 +173,10 @@ HTML_PAGE = """<!DOCTYPE html>
     .natcash-box {
       background: var(--card-2); border: 1px solid var(--line); border-radius: 10px;
       padding: 11px 13px; margin-bottom: 12px; font-size: 0.88rem; line-height: 1.45;
+    }
+    .cart-box {
+      background: var(--card-2); border: 1px solid var(--gold); border-radius: 10px;
+      padding: 11px 13px; margin-bottom: 12px; font-size: 0.88rem;
     }
     .field { margin-bottom: 10px; }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
@@ -247,13 +232,13 @@ HTML_PAGE = """<!DOCTYPE html>
         <button type="button" class="pill-btn" id="bellBtn">
           🔔 <span class="bell-badge" id="bellCount">0</span>
         </button>
-        <a class="pill-btn gold" id="tgTopLink" href="https://t.me/shadow_pass_support" target="_blank">Telegram</a>
+        <a class="pill-btn gold" id="tgTopLink" href="https://t.me/Kaizen_sensi" target="_blank">Telegram</a>
       </div>
     </div>
 
     <div id="notifPanel" class="notif-dropdown">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="color:var(--gold);">🔔 Notifications de commande</strong>
+        <strong style="color:var(--gold);">🔔 Clé de notification</strong>
         <button type="button" class="pill-btn" id="closeBellBtn">Fermer</button>
       </div>
       <div id="notifList" class="brand-sub">Aucune notification pour le moment.</div>
@@ -275,10 +260,13 @@ HTML_PAGE = """<!DOCTYPE html>
       <div id="offersGrid" class="grid"></div>
 
       <div class="panel">
-        <h2>Commander via NatCash</h2>
+        <h2>Panier & Commande NatCash</h2>
+        <div id="cartSummary" class="cart-box">
+          Panier : sélectionnez un <strong>VPN</strong> (Permanent) ou un <strong>PANEL</strong> (choisissez votre durée).
+        </div>
         <div class="natcash-box">
           Numéro NatCash officiel : <strong>+509 56466804</strong><br />
-          Envoyez le montant, puis entrez votre transcode et votre capture d'écran.
+          Envoyez le montant exact, puis entrez votre transcode et votre capture d'écran.
         </div>
         <form id="orderForm">
           <div class="field">
@@ -290,11 +278,11 @@ HTML_PAGE = """<!DOCTYPE html>
             <input id="cPhone" type="text" placeholder="Ex : 56466804" required />
           </div>
           <div class="field">
-            <label for="oCat">Catégorie</label>
+            <label for="oCat">Catégorie (VPN ou PANEL)</label>
             <select id="oCat"></select>
           </div>
-          <div class="field">
-            <label for="oDur">Offre / Durée</label>
+          <div class="field" id="durationField">
+            <label for="oDur">Choisissez votre durée</label>
             <select id="oDur"></select>
           </div>
           <div class="field">
@@ -338,7 +326,7 @@ HTML_PAGE = """<!DOCTYPE html>
           <div style="font-size:0.8rem;color:var(--muted);">Compteur d'étoiles clients</div>
           <div id="starsSummary" style="font-size:1.15rem;font-weight:900;color:var(--gold);">★ 0 étoile (0 avis)</div>
         </div>
-        <div id="starsTopBadge" style="font-size:1rem;font-weight:800;color:var(--gold);">★★★★★</div>
+        <div style="font-size:1rem;font-weight:800;color:var(--gold);">★★★★★</div>
       </div>
 
       <div class="panel">
@@ -357,7 +345,7 @@ HTML_PAGE = """<!DOCTYPE html>
           </div>
           <div class="field">
             <label for="rComment">Commentaire</label>
-            <textarea id="rComment" rows="2" placeholder="Votre avis sur le pass VPN..." required></textarea>
+            <textarea id="rComment" rows="2" placeholder="Votre avis..." required></textarea>
           </div>
           <button type="submit" class="btn-gold">Publier l'avis</button>
         </form>
@@ -375,9 +363,9 @@ HTML_PAGE = """<!DOCTYPE html>
       <div class="panel">
         <h2>Support SHADOW PASS</h2>
         <p class="brand-sub" style="margin-bottom:12px;">
-          Besoin d'aide pour votre pass, votre panel ou votre paiement NatCash (+509 56466804) ? Contactez l'administration.
+          Contactez l'administrateur sur Telegram pour toute question ou validation de paiement NatCash (+509 56466804).
         </p>
-        <a class="pill-btn gold" id="supportTgBtn" href="https://t.me/shadow_pass_support" target="_blank">Ouvrir Telegram</a>
+        <a class="pill-btn gold" id="supportTgBtn" href="https://t.me/Kaizen_sensi" target="_blank">Contacter l'admin sur Telegram (@Kaizen_sensi)</a>
       </div>
     </section>
 
@@ -388,7 +376,7 @@ HTML_PAGE = """<!DOCTYPE html>
 
   <script>
     let CATALOG = [];
-    let ACTIVE_CAT = "PASS ANDROID PANEL";
+    let ACTIVE_CAT = "VPN";
     let SELECTED_STARS = 5;
     let TOKEN = localStorage.getItem("sp_token") || "";
 
@@ -421,17 +409,45 @@ HTML_PAGE = """<!DOCTYPE html>
       };
     });
 
+    function updateCartBox() {
+      const cat = document.getElementById("oCat").value;
+      const dur = document.getElementById("oDur").value;
+      const cObj = CATALOG.find(c => c.category === cat);
+      const plan = cObj ? (cObj.plans.find(p => p.duration === dur) || cObj.plans[0]) : null;
+      if (!plan) return;
+      const label = plan.label || plan.duration;
+      const durText = cat === "VPN" ? "Permanent" : plan.duration;
+      document.getElementById("cartSummary").innerHTML =
+        `Ajouté au panier : <strong>${cat}</strong> — ${label} (${durText}) · <strong>${Number(plan.price_htg).toLocaleString("fr-FR")} HTG</strong>`;
+    }
+
     function fillOrderSelects(catName = null, durName = null) {
       const catSel = document.getElementById("oCat");
       const durSel = document.getElementById("oDur");
+      const durField = document.getElementById("durationField");
+
       catSel.innerHTML = CATALOG.map(c => `<option value="${c.category}">${c.category}</option>`).join("");
-      const chosenCat = catName || ACTIVE_CAT || (CATALOG[0] && CATALOG[0].category) || "";
+      const chosenCat = catName || ACTIVE_CAT || (CATALOG[0] && CATALOG[0].category) || "VPN";
       catSel.value = chosenCat;
 
       const cObj = CATALOG.find(c => c.category === chosenCat) || CATALOG[0];
       const plans = cObj ? cObj.plans : [];
-      durSel.innerHTML = plans.map(p => `<option value="${p.duration}">${p.duration} — ${Number(p.price_htg).toLocaleString("fr-FR")} HTG</option>`).join("");
-      if (durName && plans.some(p => p.duration === durName)) durSel.value = durName;
+
+      if (chosenCat === "VPN") {
+        durSel.innerHTML = plans.map(p =>
+          `<option value="${p.duration}">${p.label || p.duration} — Permanent (${Number(p.price_htg).toLocaleString("fr-FR")} HTG)</option>`
+        ).join("");
+        durField.style.display = "none";
+      } else {
+        durField.style.display = "block";
+        durSel.innerHTML = plans.map(p =>
+          `<option value="${p.duration}">Choisissez votre durée : ${p.duration} — ${Number(p.price_htg).toLocaleString("fr-FR")} HTG</option>`
+        ).join("");
+        if (durName && plans.some(p => p.duration === durName)) {
+          durSel.value = durName;
+        }
+      }
+      updateCartBox();
     }
 
     function renderCatalog() {
@@ -453,24 +469,27 @@ HTML_PAGE = """<!DOCTYPE html>
       const cObj = CATALOG.find(c => c.category === ACTIVE_CAT) || CATALOG[0];
       if (!cObj) return;
 
-      grid.innerHTML = cObj.plans.map(p => `
-        <div class="offer-card">
-          <div>
-            <div class="offer-cat">${cObj.category}</div>
-            <div class="offer-title">${p.duration}</div>
-            <div class="offer-price">${Number(p.price_htg).toLocaleString("fr-FR")} HTG</div>
+      grid.innerHTML = cObj.plans.map(p => {
+        const durLine = cObj.category === "VPN" ? "Permanent" : `Durée : ${p.duration}`;
+        return `
+          <div class="offer-card">
+            <div>
+              <div class="offer-cat">${cObj.category}</div>
+              <div class="offer-title">${p.label || p.duration}</div>
+              <div class="offer-dur">${durLine}</div>
+              <div class="offer-price">${Number(p.price_htg).toLocaleString("fr-FR")} HTG</div>
+            </div>
+            <button type="button" class="btn-gold pick-offer" data-cat="${cObj.category}" data-dur="${p.duration}">Ajouter au panier</button>
           </div>
-          <button type="button" class="btn-gold pick-offer" data-cat="${cObj.category}" data-dur="${p.duration}">Choisir</button>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       grid.querySelectorAll(".pick-offer").forEach(b => {
         b.onclick = () => {
           ACTIVE_CAT = b.dataset.cat;
           renderCatalog();
           fillOrderSelects(b.dataset.cat, b.dataset.dur);
-          document.getElementById("oCode").focus();
-          showBoxMsg("orderMsg", `Sélectionné : ${b.dataset.cat} — ${b.dataset.dur}`);
+          showBoxMsg("orderMsg", `Ajouté au panier : ${b.dataset.cat} (${b.dataset.dur}). Remplissez vos infos NatCash ci-dessous.`);
         };
       });
     }
@@ -514,10 +533,9 @@ HTML_PAGE = """<!DOCTYPE html>
       const d = await r.json();
       CATALOG = d.catalog || [];
       document.getElementById("announcementBar").textContent = d.announcement || "SHADOW PASS";
-      if (d.telegramUrl) {
-        document.getElementById("tgTopLink").href = d.telegramUrl;
-        document.getElementById("supportTgBtn").href = d.telegramUrl;
-      }
+      const tgUrl = d.telegramUrl || "https://t.me/Kaizen_sensi";
+      document.getElementById("tgTopLink").href = tgUrl;
+      document.getElementById("supportTgBtn").href = tgUrl;
       if (CATALOG.length && !CATALOG.some(c => c.category === ACTIVE_CAT)) ACTIVE_CAT = CATALOG[0].category;
       renderCatalog();
       fillOrderSelects(ACTIVE_CAT);
@@ -539,7 +557,7 @@ HTML_PAGE = """<!DOCTYPE html>
       document.getElementById("notifList").innerHTML = notifs.length
         ? notifs.map(n => `
             <div class="item-box">
-              <div class="item-top"><span>Commande #${n.id} (${n.duration})</span><span style="color:var(--gold);">${n.status}</span></div>
+              <div class="item-top"><span>Commande #${n.id} (${n.category} — ${n.duration})</span><span style="color:var(--gold);">${n.status}</span></div>
               ${n.deliveryLink ? `<div>Lien : <strong>${n.deliveryLink}</strong></div>` : ""}
               ${n.videoLink ? `<div>Vidéo : <strong>${n.videoLink}</strong></div>` : ""}
             </div>
@@ -562,6 +580,7 @@ HTML_PAGE = """<!DOCTYPE html>
     }
 
     document.getElementById("oCat").onchange = e => fillOrderSelects(e.target.value);
+    document.getElementById("oDur").onchange = updateCartBox;
 
     document.getElementById("orderForm").onsubmit = async e => {
       e.preventDefault();
@@ -682,7 +701,7 @@ def init_db():
         )
 
         defaults = {
-            "announcement": "SHADOW PASS — Pass VPN Android, iPhone & Émulateur · Paiement NatCash +509 56466804.",
+            "announcement": "SHADOW PASS — VPN Permanent & Panels (1 jour à Permanent) · NatCash +509 56466804.",
             "merchant_natcash": MERCHANT_NATCASH,
             "telegram_url": DEFAULT_TELEGRAM_URL,
             "default_panel_link": DEFAULT_PANEL_LINK,
@@ -725,6 +744,8 @@ def get_catalog() -> list[dict]:
 def find_plan(category: str, duration: str) -> dict | None:
     for cat in get_catalog():
         if cat.get("category") == category:
+            if category == "VPN":
+                return cat["plans"][0] if cat.get("plans") else None
             for p in cat.get("plans", []):
                 if p.get("duration") == duration:
                     return p
@@ -813,7 +834,7 @@ async def notify_admin_order(
     txt = (
         f"🆕 Commande SHADOW PASS #{order_id}\n"
         f"• Client : {client_name} (+509 {phone})\n"
-        f"• Produit : {category} — {duration}\n"
+        f"• Catégorie : {category} — {duration}\n"
         f"• Prix : {price_htg:.0f} HTG\n"
         f"• NatCash : {MERCHANT_NATCASH}\n"
         f"• Transcode : {transcode}"
@@ -1006,7 +1027,12 @@ async def api_state(request: web.Request):
             "category": cat["category"],
             "subtitle": cat.get("subtitle", ""),
             "plans": [
-                {"id": p["id"], "duration": p["duration"], "price_htg": p["price_htg"]}
+                {
+                    "id": p["id"],
+                    "label": p.get("label", p["duration"]),
+                    "duration": p["duration"],
+                    "price_htg": p["price_htg"],
+                }
                 for p in cat.get("plans", [])
             ],
         }
@@ -1105,7 +1131,7 @@ async def api_create_order(request: web.Request):
     name = (data.get("name") or "").strip()
     phone = normalize_phone(data.get("phone") or "")
     category = (data.get("category") or "").strip()
-    duration = (data.get("duration") or "").strip()
+    duration = "Permanent" if category == "VPN" else (data.get("duration") or "").strip()
     transcode = "".join(ch for ch in (data.get("transcode") or "") if ch.isalnum()).upper()
 
     if len(name) < 2 or len(phone) != 8:
@@ -1113,7 +1139,7 @@ async def api_create_order(request: web.Request):
 
     plan = find_plan(category, duration)
     if not plan:
-        return web.json_response({"ok": False, "error": "Offre invalide pour cette catégorie."}, status=400)
+        return web.json_response({"ok": False, "error": "Catégorie ou durée invalide."}, status=400)
 
     if len(transcode) < 5:
         return web.json_response({"ok": False, "error": "Transcode NatCash requis (min. 5 caractères)."}, status=400)
@@ -1297,10 +1323,10 @@ async def cb_sp_menu(callback: CallbackQuery):
 
     if action == "gift":
         ADMIN_WIZARDS[cid] = {"mode": "gift", "step": "title", "data": {}}
-        await callback.message.answer("🎁 Titre du Cadeau Pass gratuit (ex: Pass Android 1j offert) :")
+        await callback.message.answer("🎁 Titre du Cadeau Pass gratuit :")
     elif action == "links":
         ADMIN_WIZARDS[cid] = {"mode": "links", "step": "panel", "data": {}}
-        await callback.message.answer("🔗 Envoyez le lien du VPN / Panel à livrer aux clients :")
+        await callback.message.answer("🔗 Envoyez le lien du VPN / Panel :")
     elif action == "annonce":
         ADMIN_WIZARDS[cid] = {"mode": "annonce", "step": "text", "data": {}}
         await callback.message.answer("📢 Écrivez la nouvelle annonce :")
@@ -1386,7 +1412,7 @@ async def handle_admin_messages(message: Message):
         if step == "panel":
             data["panel"] = txt
             wiz["step"] = "video"
-            await message.answer("🎬 Envoyez maintenant le lien de la vidéo explicative :")
+            await message.answer("🎬 Envoyez maintenant le lien de la vidéo :")
             return
         if step == "video":
             ADMIN_WIZARDS.pop(cid, None)
@@ -1436,7 +1462,7 @@ async def cb_order_decision(callback: CallbackQuery):
             await callback.answer("Approuvé — envoyez lien + vidéo")
             await callback.message.answer(
                 f"✅ Commande #{order_id} approuvée.\n"
-                f"Envoyez maintenant le **lien du VPN/Panel** et le **lien de la vidéo** (ex: `https://lien-vpn.com https://lien-video.com`) :"
+                f"Envoyez maintenant le lien du VPN/Panel et le lien de la vidéo :"
             )
         else:
             conn.execute("UPDATE orders SET status = 'Refusé' WHERE id = ?", (order_id,))
