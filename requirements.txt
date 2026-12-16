@@ -1,2 +1,5 @@
-aiohttp
-aiogram
+flask
+requests
+psycopg2-binary
+gunicorn
+
