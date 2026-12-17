@@ -72,7 +72,6 @@ DEFAULT_ANNOUNCEMENT = (
     "pour recevoir les nouvelles fonctionnalités et les nouveaux bonus !"
 )
 
-# CORRECTION : Détection automatique du dossier contenant index.html (webapp, web-app ou racine)
 STATIC_DIR = "webapp"
 for candidate in ("webapp", "web-app", "."):
     if os.path.isfile(os.path.join(candidate, "index.html")):
@@ -466,7 +465,7 @@ def api_config():
 @app.route("/api/auth/register", methods=["POST"])
 def api_register():
     data = request.get_json(force=True) or {}
-    username = (data.get("username") or "").strip()
+    username = (data.get("username") or data.get("name") or "").strip()
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
     if len(username) < 3 or len(username) > 32:
