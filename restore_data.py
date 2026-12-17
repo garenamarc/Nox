@@ -6,8 +6,6 @@ from pathlib import Path
 BASE_DIR = Path(__file__).parent
 DB_PATH = BASE_DIR / "shadow_pass.db"
 BACKUP_FILE = BASE_DIR / "backup_data.json"
-
-
 def main():
     if not BACKUP_FILE.exists():
         print("Aucun fichier backup_data.json trouvé.")
