@@ -431,6 +431,7 @@ def api_config():
         grouped[prod]["durations"].append({"duration": it["duration"], "price_htg": it["price_htg"]})
     return jsonify(
         {
+            "ok": True,
             "brand_name": get_setting("brand_name", APP_NAME),
             "natcash_number": get_setting("natcash_number", NATCASH_NUMBER),
             "natcash_holder": get_setting("natcash_holder", NATCASH_ACCOUNT_HOLDER),
@@ -469,13 +470,13 @@ def api_register():
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
     if len(username) < 3 or len(username) > 32:
-        return jsonify({"error": "Pseudo requis (3 à 32 caractères)."}), 400
+        return jsonify({"ok": False, "error": "Pseudo requis (3 à 32 caractères)."}), 400
     if "@" not in email or "." not in email:
-        return jsonify({"error": "Adresse e-mail valide requise."}), 400
+        return jsonify({"ok": False, "error": "Adresse e-mail valide requise."}), 400
     if len(password) < 4:
-        return jsonify({"error": "Mot de passe trop court (min. 4 caractères)."}), 400
+        return jsonify({"ok": False, "error": "Mot de passe trop court (min. 4 caractères)."}), 400
     if exec_sql("SELECT id FROM users WHERE email = ?", (email,), fetchone=True):
-        return jsonify({"error": "Cet e-mail est déjà utilisé."}), 400
+        return jsonify({"ok": False, "error": "Cet e-mail est déjà utilisé."}), 400
 
     user_id = exec_sql(
         "INSERT INTO users (username, email, password_hash, created_at) VALUES (?, ?, ?, ?)",
@@ -488,7 +489,9 @@ def api_register():
         (token, user_id, request.headers.get("X-Device-Id", ""), now_haiti_str()),
     )
     user = exec_sql("SELECT id, username, email, avatar_url, balance_htg FROM users WHERE id = ?", (user_id,), fetchone=True)
-    return jsonify({"token": token, "user": user})
+    user["name"] = user["username"]
+    user["status"] = "Actif"
+    return jsonify({"ok": True, "token": token, "user": user})
 
 
 @app.route("/api/auth/login", methods=["POST"])
@@ -498,7 +501,7 @@ def api_login():
     password = data.get("password") or ""
     user = exec_sql("SELECT * FROM users WHERE email = ?", (email,), fetchone=True)
     if not user or not user.get("password_hash") or not check_password_hash(user["password_hash"], password):
-        return jsonify({"error": "E-mail ou mot de passe incorrect."}), 401
+        return jsonify({"ok": False, "error": "E-mail ou mot de passe incorrect."}), 401
     token = secrets.token_hex(24)
     exec_sql(
         "INSERT INTO sessions (token, user_id, device_fp, last_seen) VALUES (?, ?, ?, ?)",
@@ -506,13 +509,16 @@ def api_login():
     )
     return jsonify(
         {
+            "ok": True,
             "token": token,
             "user": {
                 "id": user["id"],
                 "username": user["username"],
+                "name": user["username"],
                 "email": user["email"],
                 "avatar_url": user.get("avatar_url", ""),
                 "balance_htg": user.get("balance_htg", 0),
+                "status": "Actif",
             },
         }
     )
@@ -521,7 +527,7 @@ def api_login():
 @app.route("/api/auth/google", methods=["POST"])
 def api_auth_google():
     data = request.get_json(force=True) or {}
-    id_token = (data.get("credential") or "").strip()
+    id_token = (data.get("credential") or data.get("id_token") or "").strip()
     email = (data.get("email") or "").strip().lower()
     name = (data.get("name") or "").strip()
     google_sub = (data.get("sub") or "").strip()
@@ -540,7 +546,7 @@ def api_auth_google():
             print(f"[GOOGLE OAUTH WARN] {exc}")
 
     if not email and not google_sub:
-        return jsonify({"error": "Authentification Google incomplète."}), 400
+        return jsonify({"ok": False, "error": "Authentification Google incomplète."}), 400
 
     user = None
     if google_sub:
@@ -570,13 +576,16 @@ def api_auth_google():
     )
     return jsonify(
         {
+            "ok": True,
             "token": token,
             "user": {
                 "id": user["id"],
                 "username": user["username"],
+                "name": user["username"],
                 "email": user["email"],
                 "avatar_url": user.get("avatar_url", ""),
                 "balance_htg": user.get("balance_htg", 0),
+                "status": "Actif",
             },
         }
     )
@@ -586,11 +595,11 @@ def api_auth_google():
 def api_me():
     user = current_user()
     if not user:
-        return jsonify({"error": "Non connecté."}), 401
+        return jsonify({"ok": False, "error": "Non connecté."}), 401
     if request.method == "POST":
         data = request.get_json(force=True) or {}
         avatar_url = (data.get("avatar_url") or "").strip()
-        username = (data.get("username") or "").strip()
+        username = (data.get("username") or data.get("name") or "").strip()
         if avatar_url:
             exec_sql("UPDATE users SET avatar_url = ? WHERE id = ?", (avatar_url[:500], user["id"]))
         if username and 3 <= len(username) <= 32:
@@ -598,12 +607,16 @@ def api_me():
         user = exec_sql("SELECT * FROM users WHERE id = ?", (user["id"],), fetchone=True)
     return jsonify(
         {
-            "id": user["id"],
-            "username": user["username"],
-            "email": user["email"],
-            "avatar_url": user.get("avatar_url", ""),
-            "balance_htg": user.get("balance_htg", 0),
-            "status": "Actif",
+            "ok": True,
+            "user": {
+                "id": user["id"],
+                "username": user["username"],
+                "name": user["username"],
+                "email": user["email"],
+                "avatar_url": user.get("avatar_url", ""),
+                "balance_htg": user.get("balance_htg", 0),
+                "status": "Actif",
+            },
         }
     )
 
@@ -612,7 +625,7 @@ def api_me():
 def api_orders():
     user = current_user()
     if not user:
-        return jsonify({"error": "Connexion requise."}), 401
+        return jsonify({"ok": False, "error": "Connexion requise."}), 401
 
     if request.method == "GET":
         orders = exec_sql("SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC", (user["id"],), fetchall=True) or []
@@ -623,7 +636,7 @@ def api_orders():
                 o["items"] = []
         notifs = exec_sql("SELECT * FROM notifications WHERE user_id = ? ORDER BY id DESC", (user["id"],), fetchall=True) or []
         unread = sum(1 for n in notifs if not n.get("is_read"))
-        return jsonify({"orders": orders, "notifications": notifs, "unread_count": unread})
+        return jsonify({"ok": True, "orders": orders, "notifications": notifs, "unread_count": unread})
 
     if request.content_type and "multipart/form-data" in request.content_type:
         form = request.form
@@ -639,9 +652,9 @@ def api_orders():
     items = json.loads(items_raw) if isinstance(items_raw, str) else items_raw
 
     if len(transcode) != 12:
-        return jsonify({"error": "Le transcode NatCash doit contenir exactement 12 chiffres."}), 400
+        return jsonify({"ok": False, "error": "Le transcode NatCash doit contenir exactement 12 chiffres."}), 400
     if not items:
-        return jsonify({"error": "Votre panier est vide."}), 400
+        return jsonify({"ok": False, "error": "Votre panier est vide."}), 400
 
     total_htg = 0
     has_panel = False
@@ -718,14 +731,14 @@ def api_orders():
         else:
             send_tg_message(ADMIN_CHAT_ID, tg_text, reply_markup=markup)
 
-    return jsonify({"id": order_id, "order_code": order_code, "total_htg": total_htg, "has_panel": has_panel})
+    return jsonify({"ok": True, "id": order_id, "order_code": order_code, "total_htg": total_htg, "has_panel": has_panel})
 
 
 @app.route("/api/notifications/read", methods=["POST"])
 def api_mark_read():
     user = current_user()
     if not user:
-        return jsonify({"error": "Connexion requise."}), 401
+        return jsonify({"ok": False, "error": "Connexion requise."}), 401
     exec_sql("UPDATE notifications SET is_read = 1 WHERE user_id = ?", (user["id"],))
     return jsonify({"ok": True})
 
@@ -733,7 +746,7 @@ def api_mark_read():
 @app.route("/api/gifts")
 def api_gifts():
     gifts = exec_sql("SELECT * FROM gifts WHERE active = 1 ORDER BY id DESC", fetchall=True) or []
-    return jsonify({"gifts": gifts})
+    return jsonify({"ok": True, "gifts": gifts})
 
 
 @app.route("/api/reviews", methods=["GET", "POST"])
@@ -742,18 +755,18 @@ def api_reviews():
         rows = exec_sql("SELECT * FROM reviews ORDER BY id DESC", fetchall=True) or []
         total_count = len(rows)
         avg_rating = round(sum(int(r["rating"]) for r in rows) / total_count, 1) if total_count else 0.0
-        return jsonify({"reviews": rows, "total_count": total_count, "avg_rating": avg_rating})
+        return jsonify({"ok": True, "reviews": rows, "total_count": total_count, "avg_rating": avg_rating})
 
     user = current_user()
     if not user:
-        return jsonify({"error": "Connectez-vous pour publier un avis."}), 401
+        return jsonify({"ok": False, "error": "Connectez-vous pour publier un avis."}), 401
     data = request.get_json(force=True) or {}
     rating = int(data.get("rating", 5))
     comment = (data.get("comment") or "").strip()
     if rating < 1 or rating > 5:
-        return jsonify({"error": "La note doit être entre 1 et 5 étoiles."}), 400
+        return jsonify({"ok": False, "error": "La note doit être entre 1 et 5 étoiles."}), 400
     if len(comment) < 3 or len(comment) > 500:
-        return jsonify({"error": "Le commentaire doit contenir entre 3 et 500 caractères."}), 400
+        return jsonify({"ok": False, "error": "Le commentaire doit contenir entre 3 et 500 caractères."}), 400
 
     exec_sql(
         "INSERT INTO reviews (user_id, author_name, rating, comment, created_at) VALUES (?, ?, ?, ?, ?)",
