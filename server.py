@@ -72,7 +72,14 @@ DEFAULT_ANNOUNCEMENT = (
     "pour recevoir les nouvelles fonctionnalités et les nouveaux bonus !"
 )
 
-app = Flask(__name__, static_folder="web-app", static_url_path="")
+# CORRECTION : Détection automatique du dossier contenant index.html (webapp, web-app ou racine)
+STATIC_DIR = "webapp"
+for candidate in ("webapp", "web-app", "."):
+    if os.path.isfile(os.path.join(candidate, "index.html")):
+        STATIC_DIR = candidate
+        break
+
+app = Flask(__name__, static_folder=STATIC_DIR, static_url_path="")
 db_lock = threading.Lock()
 admin_wizards = {}
 pending_deliveries = {}
@@ -136,7 +143,6 @@ def exec_sql(sql: str, params=(), fetchone=False, fetchall=False, returning_id=F
 
 
 def init_db():
-    # Ne réinitialise jamais les tables existantes ; crée uniquement si absentes.
     id_col = "SERIAL PRIMARY KEY" if is_pg() else "INTEGER PRIMARY KEY AUTOINCREMENT"
     exec_sql(
         f"""
@@ -242,7 +248,6 @@ def init_db():
         )
         """
     )
-    # Migration douce si la table gifts existait sans les nouvelles colonnes
     for col_def in [
         "ALTER TABLE gifts ADD COLUMN key_code TEXT DEFAULT ''",
         "ALTER TABLE gifts ADD COLUMN link_url TEXT DEFAULT ''",
@@ -958,7 +963,6 @@ def handle_admin_text(chat_id: str, text: str):
             return
 
         elif mode == "gift":
-            # Flux demandé : titre -> code -> clé (ou "non") -> lien -> vidéo d'installation
             if step == "title":
                 wiz["data"]["title"] = text.strip()
                 wiz["step"] = "code"
