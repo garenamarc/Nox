@@ -20,7 +20,6 @@
     body { background: var(--bg); color: var(--text); padding: 14px 14px 98px; line-height: 1.5; }
     .container { max-width: 980px; margin: 0 auto; }
 
-    /* En-tête : cercle profil façon statut WhatsApp + cloche dorée transparente + badge rouge */
     .topbar {
       background: rgba(20, 23, 32, 0.92);
       border: 1px solid var(--line);
@@ -139,7 +138,6 @@
       margin: 8px 0; word-break: break-all;
     }
 
-    /* Cartes transparentes / soignées pour les avis et éléments */
     .item-box {
       background: rgba(28, 32, 44, 0.58);
       border: 1px solid rgba(245, 196, 81, 0.22);
@@ -161,7 +159,6 @@
     .faq-q { font-weight: 800; color: var(--gold); margin-bottom: 4px; font-size: 0.92rem; }
     .faq-a { color: var(--text); font-size: 0.88rem; }
 
-    /* Barre du bas avec pastilles rondes */
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0;
       background: rgba(14, 17, 25, 0.96); border-top: 1px solid var(--line);
@@ -203,7 +200,7 @@
         <button type="button" class="bell-btn" id="bellBtn" aria-label="Notifications">
           🔔 <span class="bell-badge" id="bellBadge">0</span>
         </button>
-        <a class="pill-btn gold" id="tgLinkTop" href="https://t.me/Kaizen_sensi" target="_blank">Telegram</a>
+        <a class="pill-btn gold" id="tgLinkTop" href="https://t.me/Kaizen_sensi" target="_blank" rel="noopener noreferrer">Telegram</a>
         <button type="button" class="pill-btn" id="logoutBtn" style="display:none;">Déconnexion</button>
       </div>
     </div>
@@ -216,7 +213,6 @@
       <div id="notifList" class="brand-sub">Aucune notification.</div>
     </div>
 
-    <!-- CONNEXION / INSCRIPTION / GOOGLE -->
     <section id="authSection" class="panel">
       <h2>Connexion / Inscription</h2>
       <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
@@ -242,7 +238,6 @@
       <div id="authMsg" class="msg"></div>
     </section>
 
-    <!-- APPLICATION -->
     <div id="mainApp" style="display:none;">
       <div class="welcome-card">
         <div class="welcome-title">Bienvenue sur SHADOW PASS</div>
@@ -378,7 +373,7 @@
             <div class="faq-q">Où je retrouve ma clé et mes notifications ?</div>
             <div class="faq-a">Dans la cloche de notification en haut ainsi que dans l'onglet Commandes de votre compte.</div>
           </div>
-          <a class="pill-btn gold" id="tgLinkSupport" href="https://t.me/Kaizen_sensi" target="_blank">Contacter sur Telegram</a>
+          <a class="pill-btn gold" id="tgLinkSupport" href="https://t.me/Kaizen_sensi" target="_blank" rel="noopener noreferrer">Contacter sur Telegram</a>
         </div>
       </section>
     </div>
@@ -647,11 +642,11 @@
         return `
           <div class="key-card">
             <div class="key-label">LIEN DU VPN</div>
-            <div style="margin:6px 0;"><a href="${deliv.link_url}" target="_blank" style="color:#f5c451;font-weight:800;">${deliv.link_url}</a></div>
-            <a class="pill-btn gold" href="${deliv.link_url}" target="_blank">Ouvrir le lien</a>
+            <div style="margin:6px 0;"><a href="${deliv.link_url}" target="_blank" rel="noopener noreferrer" style="color:#f5c451;font-weight:800;">${deliv.link_url}</a></div>
+            <a class="pill-btn gold" href="${deliv.link_url}" target="_blank" rel="noopener noreferrer">Ouvrir le lien</a>
             <div class="key-label" style="margin-top:12px;">VIDÉO D'INSTALLATION</div>
-            <div style="margin:6px 0;"><a href="${deliv.video_url}" target="_blank" style="color:#f5c451;">${deliv.video_url}</a></div>
-            ${deliv.video_url ? `<div style="margin-top:6px;"><a class="pill-btn" href="${deliv.video_url}" target="_blank">Ouvrir la vidéo</a></div>` : ""}
+            <div style="margin:6px 0;"><a href="${deliv.video_url}" target="_blank" rel="noopener noreferrer" style="color:#f5c451;">${deliv.video_url}</a></div>
+            ${deliv.video_url ? `<div style="margin-top:6px;"><a class="pill-btn" href="${deliv.video_url}" target="_blank" rel="noopener noreferrer">Ouvrir la vidéo</a></div>` : ""}
             <div class="brand-sub" style="margin-top:8px;">Commande #${deliv.order_id} · ${deliv.instructions || ""}</div>
           </div>
         `;
@@ -663,11 +658,11 @@
           <div class="brand-sub" style="margin-bottom:8px;">${deliv.timer_info || ("Durée : " + deliv.duration)}</div>
           <button type="button" class="pill-btn gold copy-key-btn" data-key="${deliv.panel_key}">Copier la Key</button>
           <div class="key-label" style="margin-top:12px;">LIEN DU PANEL</div>
-          <div style="margin:6px 0;"><a href="${deliv.link_url}" target="_blank" style="color:#f5c451;">${deliv.link_url}</a></div>
-          <a class="pill-btn" href="${deliv.link_url}" target="_blank">Ouvrir le lien</a>
+          <div style="margin:6px 0;"><a href="${deliv.link_url}" target="_blank" rel="noopener noreferrer" style="color:#f5c451;">${deliv.link_url}</a></div>
+          <a class="pill-btn" href="${deliv.link_url}" target="_blank" rel="noopener noreferrer">Ouvrir le lien</a>
           <div class="key-label" style="margin-top:12px;">VIDÉO D'INSTALLATION</div>
-          <div style="margin:6px 0;"><a href="${deliv.video_url}" target="_blank" style="color:#f5c451;">${deliv.video_url}</a></div>
-          ${deliv.video_url ? `<div style="margin-top:6px;"><a class="pill-btn" href="${deliv.video_url}" target="_blank">Ouvrir la vidéo</a></div>` : ""}
+          <div style="margin:6px 0;"><a href="${deliv.video_url}" target="_blank" rel="noopener noreferrer" style="color:#f5c451;">${deliv.video_url}</a></div>
+          ${deliv.video_url ? `<div style="margin-top:6px;"><a class="pill-btn" href="${deliv.video_url}" target="_blank" rel="noopener noreferrer">Ouvrir la vidéo</a></div>` : ""}
         </div>
       `;
     }
