@@ -59,20 +59,16 @@ DEFAULT_CATALOG = {
         "Permanent": {"price": 14331, "cost": 11331, "category": "emulateur", "is_panel": 1},
     },
     "VPN Standard Android": {
-        "1 jour": {"price": 405, "cost": 155, "category": "vpn_android", "is_panel": 0},
-        "7 jours": {"price": 750, "cost": 450, "category": "vpn_android", "is_panel": 0},
+        "35 jours": {"price": 405, "cost": 0, "category": "vpn_android", "is_panel": 0},
     },
     "VPN VIP Pro Android": {
-        "1 jour": {"price": 600, "cost": 350, "category": "vpn_android", "is_panel": 0},
-        "7 jours": {"price": 1050, "cost": 650, "category": "vpn_android", "is_panel": 0},
+        "45 jours": {"price": 600, "cost": 0, "category": "vpn_android", "is_panel": 0},
     },
     "VPN Standard iPhone": {
-        "1 jour": {"price": 450, "cost": 200, "category": "vpn_iphone", "is_panel": 0},
-        "7 jours": {"price": 800, "cost": 500, "category": "vpn_iphone", "is_panel": 0},
+        "35 jours": {"price": 450, "cost": 0, "category": "vpn_iphone", "is_panel": 0},
     },
     "VPN VIP Pro iPhone": {
-        "1 jour": {"price": 650, "cost": 400, "category": "vpn_iphone", "is_panel": 0},
-        "7 jours": {"price": 1100, "cost": 700, "category": "vpn_iphone", "is_panel": 0},
+        "45 jours": {"price": 650, "cost": 0, "category": "vpn_iphone", "is_panel": 0},
     },
 }
 
@@ -789,6 +785,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     };
 
     function renderActionButtons({ key_code, key_duration, link_url, link_label, video_url }) {
+      if (!key_code && !link_url && !video_url) return "";
       let html = `<div class="key-card">`;
       if (key_code) {
         html += `
@@ -809,7 +806,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       }
       if (video_url) {
         html += `
-          <div style="margin-top:12px;">
+          <div style="margin-top:${(key_code || link_url) ? '12px' : '0'};">
             <div class="key-label">🎬 VIDÉO D'INSTALLATION</div>
             <div style="margin:6px 0;"><a href="${video_url}" target="_blank" rel="noopener noreferrer" style="color:#f5c451;word-break:break-all;">${video_url}</a></div>
             <a class="pill-btn" href="${video_url}" target="_blank" rel="noopener noreferrer">▶️ Regarder la vidéo</a>
@@ -992,7 +989,7 @@ pending_deliveries = {}
 
 
 def is_no(val: str) -> bool:
-    return (val or "").strip().lower() in {"non", "no", "aucun", "aucune", "-"}
+    return (val or "").strip().lower() in {"non", "nn", "no", "aucun", "aucune", "-"}
 
 
 def now_haiti() -> datetime:
@@ -1216,6 +1213,9 @@ def init_db():
         if not exec_sql("SELECT key FROM settings WHERE key = ?", (k,), fetchone=True):
             exec_sql("INSERT INTO settings (key, value) VALUES (?, ?)", (k, v))
 
+    # Nettoie les anciennes durées VPN obsolètes si présentes
+    exec_sql("DELETE FROM catalog_items WHERE is_panel = 0")
+
     for prod, durations in DEFAULT_CATALOG.items():
         for dur, meta in durations.items():
             existing = exec_sql(
@@ -1300,13 +1300,18 @@ def add_user_notification(
     key_code: str = "",
     key_duration: str = "",
 ):
+    clean_key = "" if is_no(key_code) else (key_code or "").strip()
+    clean_link = "" if is_no(link_url) else (link_url or "").strip()
+    clean_video = "" if is_no(video_url) else (video_url or "").strip()
+    clean_dur = "" if is_no(key_duration) else (key_duration or "").strip()
+
     exec_sql(
         """
         INSERT INTO notifications (
             user_id, title, message, link_url, link_label, video_url, key_code, key_duration, is_read, created_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
         """,
-        (user_id, title, message, link_url, link_label, video_url, key_code, key_duration, now_haiti_str()),
+        (user_id, title, message, clean_link, link_label, clean_video, clean_key, clean_dur, now_haiti_str()),
     )
     user = exec_sql("SELECT tg_chat_id FROM users WHERE id = ?", (user_id,), fetchone=True)
     if user and user.get("tg_chat_id"):
@@ -1316,19 +1321,19 @@ def add_user_notification(
             "",
             message,
         ]
-        if key_code:
+        if clean_key:
             lines.extend(
                 [
                     "",
                     "🔑 <b>Clé d'activation :</b>",
-                    f"<code>{key_code}</code>",
-                    f"⏳ <b>Durée :</b> {key_duration or 'Non précisée'}",
+                    f"<code>{clean_key}</code>",
+                    f"⏳ <b>Durée :</b> {clean_dur or 'Non précisée'}",
                 ]
             )
-        if link_url:
-            lines.extend(["", f"🔗 <b>{link_label} :</b> {link_url}"])
-        if video_url:
-            lines.extend(["", f"🎬 <b>Vidéo d'installation :</b> {video_url}"])
+        if clean_link:
+            lines.extend(["", f"🔗 <b>{link_label} :</b> {clean_link}"])
+        if clean_video:
+            lines.extend(["", f"🎬 <b>Vidéo d'installation :</b> {clean_video}"])
         send_tg_message(user["tg_chat_id"], "\n".join(lines))
 
 
@@ -1744,9 +1749,9 @@ def compute_finances_report() -> str:
                 (prod, dur),
                 fetchone=True,
             )
-            cost_u = int(row["cost_htg"]) if row else 0
-            cat = (row["category"] if row else "").lower()
             is_panel = bool(row["is_panel"]) if row else ("panel" in prod.lower())
+            cost_u = int(row["cost_htg"]) if (row and is_panel) else 0
+            cat = (row["category"] if row else "").lower()
 
             total_cost += cost_u * qty
             line_amt = unit_p * qty
@@ -1789,8 +1794,8 @@ def compute_finances_report() -> str:
         f"💻 <b>Ventes Émulateur :</b> <b>{sales_emu} HTG</b>\n"
         f"🛡️ <b>Ventes VPN :</b> <b>{sales_vpn} HTG</b>\n"
         f"━━━━━━━━━━━━━━━━━━━━\n"
-        f"💵 <b>Total encaissé (Ventes) :</b> <b>{total_revenue} HTG</b>\n"
-        f"🏭 <b>Coût estimé / fournisseur :</b> <b>{total_cost} HTG</b>\n"
+        f"💵 <b>Total encaissé (Prix de vente) :</b> <b>{total_revenue} HTG</b>\n"
+        f"🏭 <b>Coût vendeur / fournisseur (Panels) :</b> <b>{total_cost} HTG</b>\n"
         f"💎 <b>Bénéfice net :</b> <b>{net_profit} HTG</b>\n\n"
         f"📅 <b>Historique quotidien :</b>\n{hist_lines}"
     )
@@ -1799,58 +1804,71 @@ def compute_finances_report() -> str:
 def finalize_delivery(chat_id: str, draft: dict):
     order = exec_sql("SELECT * FROM orders WHERE id = ?", (draft["order_id"],), fetchone=True)
     if not order:
-        send_tg_message(chat_id, "❌ <b>Commande introuvable : envoi impossible.</b>", reply_markup=admin_keyboard())
+        send_tg_message(chat_id, "❌ <b>Erreur : commande introuvable, l'envoi n'a pas été effectué.</b>", reply_markup=admin_keyboard())
         return
     if order.get("delivered_flag"):
         send_tg_message(chat_id, "⚠️ <b>Cette commande a déjà été envoyée avec succès.</b>", reply_markup=admin_keyboard())
         return
 
-    exec_sql(
-        """
-        UPDATE orders
-        SET status = 'approved', delivered_flag = 1, delivery_link = ?, delivery_key = ?, delivery_duration = ?, delivery_video = ?
-        WHERE id = ?
-        """,
-        (draft.get("link", ""), draft.get("key", ""), draft.get("duration", ""), draft.get("video", ""), order["id"]),
-    )
+    clean_link = "" if is_no(draft.get("link", "")) else (draft.get("link") or "").strip()
+    clean_key = "" if is_no(draft.get("key", "")) else (draft.get("key") or "").strip()
+    clean_dur = "" if is_no(draft.get("duration", "")) else (draft.get("duration") or "").strip()
+    clean_video = "" if is_no(draft.get("video", "")) else (draft.get("video") or "").strip()
 
-    if draft.get("is_panel"):
-        add_user_notification(
-            user_id=order["user_id"],
-            title=f"🎛️ Livraison Panel — {order['order_code']}",
-            message=f"Votre panel est prêt ({now_haiti_str()}). {get_setting('instructions')}",
-            link_url=draft.get("link", ""),
-            link_label="Lien du Panel",
-            video_url=draft.get("video", ""),
-            key_code=draft.get("key", ""),
-            key_duration=draft.get("duration", ""),
-        )
-    else:
-        add_user_notification(
-            user_id=order["user_id"],
-            title=f"🛡️ Livraison VPN — {order['order_code']}",
-            message=f"Votre VPN est prêt ({now_haiti_str()}). {get_setting('instructions')}",
-            link_url=draft.get("link", ""),
-            link_label="Lien d'activation VPN",
-            video_url=draft.get("video", ""),
+    try:
+        exec_sql(
+            """
+            UPDATE orders
+            SET status = 'approved', delivered_flag = 1, delivery_link = ?, delivery_key = ?, delivery_duration = ?, delivery_video = ?
+            WHERE id = ?
+            """,
+            (clean_link, clean_key, clean_dur, clean_video, order["id"]),
         )
 
-    pending_deliveries.pop(chat_id, None)
-    send_tg_message(
-        chat_id,
-        f"✅ <b>Envoyé avec succès</b> dans la cloche de notification du client pour la commande <code>{order['order_code']}</code> !",
-        reply_markup=admin_keyboard(),
-    )
+        if draft.get("is_panel"):
+            add_user_notification(
+                user_id=order["user_id"],
+                title=f"🎛️ Livraison Panel — {order['order_code']}",
+                message=f"Votre panel est prêt ({now_haiti_str()}). {get_setting('instructions')}",
+                link_url=clean_link,
+                link_label="Lien du Panel",
+                video_url=clean_video,
+                key_code=clean_key,
+                key_duration=clean_dur,
+            )
+        else:
+            add_user_notification(
+                user_id=order["user_id"],
+                title=f"🛡️ Livraison VPN — {order['order_code']}",
+                message=f"Votre VPN est prêt ({now_haiti_str()}). {get_setting('instructions')}",
+                link_url=clean_link,
+                link_label="Lien d'activation VPN",
+                video_url=clean_video,
+            )
+
+        pending_deliveries.pop(chat_id, None)
+        send_tg_message(
+            chat_id,
+            f"✅ <b>Envoyé avec succès</b> dans la cloche de notification du client pour la commande <code>{order['order_code']}</code> !",
+            reply_markup=admin_keyboard(),
+        )
+    except Exception as exc:
+        print(f"[DELIVERY ERROR] {exc}")
+        send_tg_message(
+            chat_id,
+            "❌ <b>Erreur : l'envoi au client n'a pas pu aboutir.</b> Veuillez réessayer.",
+            reply_markup=admin_keyboard(),
+        )
 
 
 def publish_gift_draft(chat_id: str, draft: dict):
     dur_lbl = draft.get("duration_label", "24 heures")
     exp_lbl = draft.get("expires_at_label", "")
-    title_val = "" if is_no(draft.get("title", "")) else draft.get("title", "").strip()
-    code_val = "" if is_no(draft.get("code", "")) else draft.get("code", "").strip()
-    key_val = "" if is_no(draft.get("key", "")) else draft.get("key", "").strip()
-    link_val = "" if is_no(draft.get("link", "")) else draft.get("link", "").strip()
-    video_val = "" if is_no(draft.get("video", "")) else draft.get("video", "").strip()
+    title_val = "" if is_no(draft.get("title", "")) else (draft.get("title") or "").strip()
+    code_val = "" if is_no(draft.get("code", "")) else (draft.get("code") or "").strip()
+    key_val = "" if is_no(draft.get("key", "")) else (draft.get("key") or "").strip()
+    link_val = "" if is_no(draft.get("link", "")) else (draft.get("link") or "").strip()
+    video_val = "" if is_no(draft.get("video", "")) else (draft.get("video") or "").strip()
 
     try:
         exec_sql(
@@ -1880,7 +1898,7 @@ def publish_gift_draft(chat_id: str, draft: dict):
         print(f"[GIFT PUBLISH ERROR] {exc}")
         send_tg_message(
             chat_id,
-            "❌ <b>Erreur : le Cadeau Pass n'a pas pu être envoyé.</b> Veuillez réessayer.",
+            "❌ <b>Erreur : le Cadeau Pass n'a pas été envoyé.</b> Veuillez réessayer.",
             reply_markup=admin_keyboard(),
         )
 
@@ -1896,7 +1914,7 @@ def handle_admin_text(chat_id: str, text: str):
             return
         if text == "❌ Annuler":
             pending_deliveries.pop(chat_id, None)
-            send_tg_message(chat_id, "❌ <b>Envoi annulé.</b>", reply_markup=admin_keyboard())
+            send_tg_message(chat_id, "❌ <b>Envoi annulé : rien n'a été envoyé.</b>", reply_markup=admin_keyboard())
             return
 
     wiz = admin_wizards.get(chat_id)
@@ -1914,12 +1932,15 @@ def handle_admin_text(chat_id: str, text: str):
                 wiz["data"]["video"] = "" if is_no(text) else text.strip()
                 admin_wizards.pop(chat_id, None)
                 pending_deliveries[chat_id] = wiz["data"]
+                recap_lines = ["📋 <b>Récapitulatif livraison VPN :</b>"]
+                if wiz["data"]["link"]:
+                    recap_lines.append(f"• <b>Lien d'activation :</b> {wiz['data']['link']}")
+                if wiz["data"]["video"]:
+                    recap_lines.append(f"• <b>Vidéo d'installation :</b> {wiz['data']['video']}")
+                recap_lines.append("\nCliquez sur <b>✅ Confirmer la livraison</b> pour envoyer dans la cloche du client.")
                 send_tg_message(
                     chat_id,
-                    "📋 <b>Récapitulatif livraison VPN :</b>\n"
-                    f"• <b>Lien d'activation :</b> {wiz['data']['link'] or 'Aucun'}\n"
-                    f"• <b>Vidéo d'installation :</b> {wiz['data']['video'] or 'Aucune'}\n\n"
-                    "Cliquez sur <b>✅ Confirmer la livraison</b> pour envoyer dans la cloche du client.",
+                    "\n".join(recap_lines),
                     reply_markup={"keyboard": [[{"text": "✅ Confirmer la livraison"}, {"text": "❌ Annuler"}]], "resize_keyboard": True},
                 )
                 return
@@ -1940,13 +1961,17 @@ def handle_admin_text(chat_id: str, text: str):
                 wiz["data"]["video"] = "" if is_no(text) else text.strip()
                 admin_wizards.pop(chat_id, None)
                 pending_deliveries[chat_id] = wiz["data"]
+                recap_lines = ["📋 <b>Récapitulatif livraison Panel :</b>"]
+                if wiz["data"]["link"]:
+                    recap_lines.append(f"• <b>Lien du Panel :</b> {wiz['data']['link']}")
+                if wiz["data"]["key"]:
+                    recap_lines.append(f"• <b>Clé d'activation :</b> <code>{wiz['data']['key']}</code>")
+                if wiz["data"]["video"]:
+                    recap_lines.append(f"• <b>Vidéo d'installation :</b> {wiz['data']['video']}")
+                recap_lines.append("\nCliquez sur <b>✅ Confirmer la livraison</b> pour envoyer dans la cloche du client.")
                 send_tg_message(
                     chat_id,
-                    "📋 <b>Récapitulatif livraison Panel :</b>\n"
-                    f"• <b>Lien du Panel :</b> {wiz['data']['link'] or 'Aucun'}\n"
-                    f"• <b>Clé d'activation :</b> <code>{wiz['data']['key'] or 'Aucune'}</code>\n"
-                    f"• <b>Vidéo d'installation :</b> {wiz['data']['video'] or 'Aucune'}\n\n"
-                    "Cliquez sur <b>✅ Confirmer la livraison</b> pour envoyer dans la cloche du client.",
+                    "\n".join(recap_lines),
                     reply_markup={"keyboard": [[{"text": "✅ Confirmer la livraison"}, {"text": "❌ Annuler"}]], "resize_keyboard": True},
                 )
                 return
@@ -2001,16 +2026,24 @@ def handle_admin_text(chat_id: str, text: str):
                 admin_wizards.pop(chat_id, None)
                 pending_deliveries[chat_id] = wiz["data"]
                 d = wiz["data"]
+                recap_lines = [
+                    "📋 <b>Récapitulatif Cadeau Pass :</b>",
+                    f"• <b>Durée :</b> {d['duration_label']} (expire le <b>{d['expires_at_label']}</b>)",
+                ]
+                if d["title"]:
+                    recap_lines.append(f"• <b>Titre :</b> {d['title']}")
+                if d["code"]:
+                    recap_lines.append(f"• <b>Code :</b> {d['code']}")
+                if d["link"]:
+                    recap_lines.append(f"• <b>Lien :</b> {d['link']}")
+                if d["key"]:
+                    recap_lines.append(f"• <b>Clé :</b> <code>{d['key']}</code>")
+                if d["video"]:
+                    recap_lines.append(f"• <b>Vidéo :</b> {d['video']}")
+                recap_lines.append("\nCliquez sur <b>✅ Confirmer la livraison</b> pour publier.")
                 send_tg_message(
                     chat_id,
-                    "📋 <b>Récapitulatif Cadeau Pass :</b>\n"
-                    f"• <b>Titre :</b> {d['title'] or 'Non envoyé'}\n"
-                    f"• <b>Durée :</b> {d['duration_label']} (expire le <b>{d['expires_at_label']}</b>)\n"
-                    f"• <b>Code :</b> {d['code'] or 'Non envoyé'}\n"
-                    f"• <b>Lien :</b> {d['link'] or 'Non envoyé'}\n"
-                    f"• <b>Clé :</b> {d['key'] or 'Non envoyée'}\n"
-                    f"• <b>Vidéo :</b> {d['video'] or 'Non envoyée'}\n\n"
-                    "Cliquez sur <b>✅ Confirmer la livraison</b> pour publier.",
+                    "\n".join(recap_lines),
                     reply_markup={"keyboard": [[{"text": "✅ Confirmer la livraison"}, {"text": "❌ Annuler"}]], "resize_keyboard": True},
                 )
                 return
