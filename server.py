@@ -23,8 +23,17 @@ except ImportError:
 HAITI_TZ = ZoneInfo("America/Port-au-Prince")
 
 APP_NAME = "SHADOW PASS"
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
-ADMIN_CHAT_ID = str(os.environ.get("ADMIN_CHAT_ID", "")).strip()
+TELEGRAM_TOKEN = (
+    os.environ.get("TELEGRAM_TOKEN")
+    or os.environ.get("BOT_TOKEN")
+    or ""
+).strip()
+ADMIN_CHAT_ID = str(
+    os.environ.get("ADMIN_CHAT_ID")
+    or os.environ.get("ALLOWED_ADMIN_IDS")
+    or os.environ.get("ALLOWED_ADMIN_ID")
+    or ""
+).split(",")[0].strip()
 TELEGRAM_CONTACT = os.environ.get("TELEGRAM_CONTACT", "@Kaizen_sensi").strip()
 NATCASH_NUMBER = os.environ.get("NATCASH_NUMBER", "+509 56466804").strip()
 NATCASH_ACCOUNT_HOLDER = os.environ.get("NATCASH_ACCOUNT_HOLDER", "Nom du compte NatCash inconnu").strip()
@@ -877,7 +886,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       document.getElementById("giftsList").innerHTML = gifts.length
         ? gifts.map(g => `
             <div class="item-box">
-              <div class="item-top"><span style="color:var(--gold);">🎁 <strong>${g.title}</strong></span><span class="brand-sub">⏳ Expire : ${g.expires_at_label}</span></div>
+              <div class="item-top"><span style="color:var(--gold);">🎁 ${g.title ? `<strong>${g.title}</strong>` : "<strong>Cadeau Pass</strong>"}</span><span class="brand-sub">⏳ Expire : ${g.expires_at_label}</span></div>
               ${g.code ? `<div style="margin-bottom:6px;">Code : <strong>${g.code}</strong></div>` : ""}
               ${renderActionButtons({
                 key_code: g.key_code,
@@ -980,6 +989,11 @@ app = Flask(__name__)
 db_lock = threading.Lock()
 admin_wizards = {}
 pending_deliveries = {}
+
+
+def is_no(val: str) -> bool:
+    return (val or "").strip().lower() in {"non", "no", "aucun", "aucune", "-"}
+
 
 def now_haiti() -> datetime:
     return datetime.now(timezone.utc).astimezone(HAITI_TZ)
@@ -1152,7 +1166,7 @@ def init_db():
         f"""
         CREATE TABLE IF NOT EXISTS gifts (
             id {id_col},
-            title TEXT NOT NULL,
+            title TEXT DEFAULT '',
             code TEXT DEFAULT '',
             key_code TEXT DEFAULT '',
             link_url TEXT DEFAULT '',
@@ -1238,6 +1252,7 @@ def set_setting(key: str, value: str):
 
 def tg_api(method: str, payload: dict = None, files: dict = None):
     if not TELEGRAM_TOKEN:
+        print("[TG WARN] Aucun token Telegram défini (TELEGRAM_TOKEN / BOT_TOKEN).")
         return None
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{method}"
     try:
@@ -1245,7 +1260,10 @@ def tg_api(method: str, payload: dict = None, files: dict = None):
             resp = requests.post(url, data=payload or {}, files=files, timeout=20)
         else:
             resp = requests.post(url, json=payload or {}, timeout=15)
-        return resp.json()
+        data = resp.json()
+        if not data.get("ok"):
+            print(f"[TG API {method} NOT OK] {data}")
+        return data
     except Exception as exc:
         print(f"[TG API ERROR] {method}: {exc}")
         return None
@@ -1256,6 +1274,7 @@ def admin_keyboard():
         "keyboard": [
             [{"text": "🎁 Cadeau Pass"}, {"text": "📢 Annonce"}],
             [{"text": "📊 Finances"}, {"text": "📦 Commandes"}],
+            [{"text": "🔗 Lien / Vidéo"}, {"text": "💬 Support"}],
             [{"text": "💳 NatCash"}, {"text": "💾 Sauvegarde"}],
         ],
         "resize_keyboard": True,
@@ -1264,11 +1283,11 @@ def admin_keyboard():
 
 def send_tg_message(chat_id: str, text: str, reply_markup: dict = None):
     if not chat_id:
-        return
+        return None
     body = {"chat_id": str(chat_id), "text": text, "parse_mode": "HTML"}
     if reply_markup:
         body["reply_markup"] = reply_markup
-    tg_api("sendMessage", body)
+    return tg_api("sendMessage", body)
 
 
 def add_user_notification(
@@ -1694,6 +1713,8 @@ def compute_finances_report() -> str:
     today_orders = [o for o in orders if o.get("order_date") == today]
     today_clients = {o.get("user_id") for o in today_orders}
 
+    vpn_android_count = 0
+    vpn_iphone_count = 0
     vpn_counts = {}
     panel_counts = {}
     sales_android = 0
@@ -1734,6 +1755,10 @@ def compute_finances_report() -> str:
                 panel_counts[label] = panel_counts.get(label, 0) + qty
             else:
                 vpn_counts[label] = vpn_counts.get(label, 0) + qty
+                if "iphone" in prod.lower() or "iphone" in cat:
+                    vpn_iphone_count += qty
+                else:
+                    vpn_android_count += qty
 
             if "android" in prod.lower() or "android" in cat:
                 sales_android += line_amt
@@ -1751,19 +1776,21 @@ def compute_finances_report() -> str:
 
     return (
         f"📊 <b>FINANCES SHADOW PASS</b> <i>(Commandes approuvées uniquement)</i>\n"
-        f"🕒 <b>Mise à jour :</b> <b>{now_haiti_str()}</b> (Haïti)\n"
+        f"🕒 <b>Date & Heure d'Haïti :</b> <b>{now_haiti_str()}</b>\n"
         f"━━━━━━━━━━━━━━━━━━━━\n"
         f"👥 <b>Clients de la journée :</b> <b>{len(today_clients)}</b>\n"
         f"📦 <b>Commandes de la journée :</b> <b>{len(today_orders)}</b>\n\n"
-        f"🛡️ <b>Types de VPN vendus :</b>\n{vpn_txt}\n\n"
-        f"🎛️ <b>Types de Panels vendus :</b>\n{panel_txt}\n\n"
+        f"🤖 <b>VPN Android vendus :</b> <b>{vpn_android_count}</b>\n"
+        f"📱 <b>VPN iPhone vendus :</b> <b>{vpn_iphone_count}</b>\n"
+        f"🛡️ <b>Détail VPN vendus :</b>\n{vpn_txt}\n\n"
+        f"🎛️ <b>Détail Panels vendus :</b>\n{panel_txt}\n\n"
         f"🤖 <b>Ventes Android :</b> <b>{sales_android} HTG</b>\n"
         f"🍎 <b>Ventes iPhone :</b> <b>{sales_iphone} HTG</b>\n"
         f"💻 <b>Ventes Émulateur :</b> <b>{sales_emu} HTG</b>\n"
         f"🛡️ <b>Ventes VPN :</b> <b>{sales_vpn} HTG</b>\n"
         f"━━━━━━━━━━━━━━━━━━━━\n"
-        f"💵 <b>Total encaissé :</b> <b>{total_revenue} HTG</b>\n"
-        f"🏭 <b>Coût fournisseur / panels :</b> <b>{total_cost} HTG</b>\n"
+        f"💵 <b>Total encaissé (Ventes) :</b> <b>{total_revenue} HTG</b>\n"
+        f"🏭 <b>Coût estimé / fournisseur :</b> <b>{total_cost} HTG</b>\n"
         f"💎 <b>Bénéfice net :</b> <b>{net_profit} HTG</b>\n\n"
         f"📅 <b>Historique quotidien :</b>\n{hist_lines}"
     )
@@ -1772,10 +1799,10 @@ def compute_finances_report() -> str:
 def finalize_delivery(chat_id: str, draft: dict):
     order = exec_sql("SELECT * FROM orders WHERE id = ?", (draft["order_id"],), fetchone=True)
     if not order:
-        send_tg_message(chat_id, "❌ <b>Commande introuvable.</b>", reply_markup=admin_keyboard())
+        send_tg_message(chat_id, "❌ <b>Commande introuvable : envoi impossible.</b>", reply_markup=admin_keyboard())
         return
     if order.get("delivered_flag"):
-        send_tg_message(chat_id, "⚠️ <b>Cette commande a déjà été livrée.</b>", reply_markup=admin_keyboard())
+        send_tg_message(chat_id, "⚠️ <b>Cette commande a déjà été envoyée avec succès.</b>", reply_markup=admin_keyboard())
         return
 
     exec_sql(
@@ -1811,15 +1838,66 @@ def finalize_delivery(chat_id: str, draft: dict):
     pending_deliveries.pop(chat_id, None)
     send_tg_message(
         chat_id,
-        f"✅ <b>Livraison envoyée</b> dans la cloche de notification pour la commande <code>{order['order_code']}</code> !",
+        f"✅ <b>Envoyé avec succès</b> dans la cloche de notification du client pour la commande <code>{order['order_code']}</code> !",
         reply_markup=admin_keyboard(),
     )
 
 
+def publish_gift_draft(chat_id: str, draft: dict):
+    dur_lbl = draft.get("duration_label", "24 heures")
+    exp_lbl = draft.get("expires_at_label", "")
+    title_val = "" if is_no(draft.get("title", "")) else draft.get("title", "").strip()
+    code_val = "" if is_no(draft.get("code", "")) else draft.get("code", "").strip()
+    key_val = "" if is_no(draft.get("key", "")) else draft.get("key", "").strip()
+    link_val = "" if is_no(draft.get("link", "")) else draft.get("link", "").strip()
+    video_val = "" if is_no(draft.get("video", "")) else draft.get("video", "").strip()
+
+    try:
+        exec_sql(
+            """
+            INSERT INTO gifts (title, code, key_code, link_url, video_url, validity, expires_at_ts, expires_at_label, active, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+            """,
+            (
+                title_val,
+                code_val,
+                key_val,
+                link_val,
+                video_val,
+                dur_lbl,
+                draft.get("expires_at_ts", 0),
+                f"{dur_lbl} (jusqu'au {exp_lbl})" if exp_lbl else dur_lbl,
+                now_haiti_str(),
+            ),
+        )
+        pending_deliveries.pop(chat_id, None)
+        send_tg_message(
+            chat_id,
+            f"✅ <b>Cadeau Pass envoyé avec succès</b> pour <b>{dur_lbl}</b> (expire le <b>{exp_lbl}</b>, heure d'Haïti).",
+            reply_markup=admin_keyboard(),
+        )
+    except Exception as exc:
+        print(f"[GIFT PUBLISH ERROR] {exc}")
+        send_tg_message(
+            chat_id,
+            "❌ <b>Erreur : le Cadeau Pass n'a pas pu être envoyé.</b> Veuillez réessayer.",
+            reply_markup=admin_keyboard(),
+        )
+
+
 def handle_admin_text(chat_id: str, text: str):
-    if chat_id in pending_deliveries and text == "✅ Confirmer la livraison":
-        finalize_delivery(chat_id, pending_deliveries[chat_id])
-        return
+    pending = pending_deliveries.get(chat_id)
+    if pending:
+        if text == "✅ Confirmer la livraison":
+            if pending.get("kind") == "gift":
+                publish_gift_draft(chat_id, pending)
+            else:
+                finalize_delivery(chat_id, pending)
+            return
+        if text == "❌ Annuler":
+            pending_deliveries.pop(chat_id, None)
+            send_tg_message(chat_id, "❌ <b>Envoi annulé.</b>", reply_markup=admin_keyboard())
+            return
 
     wiz = admin_wizards.get(chat_id)
     if wiz:
@@ -1828,60 +1906,60 @@ def handle_admin_text(chat_id: str, text: str):
 
         if mode == "deliver_vpn":
             if step == "link":
-                wiz["data"]["link"] = text.strip()
+                wiz["data"]["link"] = "" if is_no(text) else text.strip()
                 wiz["step"] = "video"
-                send_tg_message(chat_id, "🎬 <b>Envoyez maintenant le lien d'installation / vidéo</b> :")
+                send_tg_message(chat_id, "🎬 <b>Envoyez maintenant le lien de la vidéo d'installation</b> (ou <code>non</code>) :")
                 return
             if step == "video":
-                wiz["data"]["video"] = text.strip()
+                wiz["data"]["video"] = "" if is_no(text) else text.strip()
                 admin_wizards.pop(chat_id, None)
                 pending_deliveries[chat_id] = wiz["data"]
                 send_tg_message(
                     chat_id,
                     "📋 <b>Récapitulatif livraison VPN :</b>\n"
-                    f"• <b>Lien d'activation :</b> {wiz['data']['link']}\n"
-                    f"• <b>Vidéo d'installation :</b> {wiz['data']['video']}\n\n"
+                    f"• <b>Lien d'activation :</b> {wiz['data']['link'] or 'Aucun'}\n"
+                    f"• <b>Vidéo d'installation :</b> {wiz['data']['video'] or 'Aucune'}\n\n"
                     "Cliquez sur <b>✅ Confirmer la livraison</b> pour envoyer dans la cloche du client.",
-                    reply_markup={"keyboard": [[{"text": "✅ Confirmer la livraison"}]], "resize_keyboard": True},
+                    reply_markup={"keyboard": [[{"text": "✅ Confirmer la livraison"}, {"text": "❌ Annuler"}]], "resize_keyboard": True},
                 )
                 return
 
         if mode == "deliver_panel":
             if step == "link":
-                wiz["data"]["link"] = text.strip()
+                wiz["data"]["link"] = "" if is_no(text) else text.strip()
                 wiz["step"] = "key"
-                send_tg_message(chat_id, "🔑 <b>Envoyez maintenant la clé d'activation du Panel</b> :")
+                send_tg_message(chat_id, "🔑 <b>Envoyez maintenant la clé d'activation du Panel</b> (ou <code>non</code>) :")
                 return
             if step == "key":
-                wiz["data"]["key"] = text.strip()
+                wiz["data"]["key"] = "" if is_no(text) else text.strip()
                 wiz["data"]["duration"] = wiz["data"].get("default_duration", "Durée achat")
                 wiz["step"] = "video"
-                send_tg_message(chat_id, "🎬 <b>Envoyez maintenant le lien de la vidéo d'installation</b> :")
+                send_tg_message(chat_id, "🎬 <b>Envoyez maintenant le lien de la vidéo d'installation</b> (ou <code>non</code>) :")
                 return
             if step == "video":
-                wiz["data"]["video"] = text.strip()
+                wiz["data"]["video"] = "" if is_no(text) else text.strip()
                 admin_wizards.pop(chat_id, None)
                 pending_deliveries[chat_id] = wiz["data"]
                 send_tg_message(
                     chat_id,
                     "📋 <b>Récapitulatif livraison Panel :</b>\n"
-                    f"• <b>Lien du Panel :</b> {wiz['data']['link']}\n"
-                    f"• <b>Clé d'activation :</b> <code>{wiz['data']['key']}</code>\n"
-                    f"• <b>Vidéo d'installation :</b> {wiz['data']['video']}\n\n"
+                    f"• <b>Lien du Panel :</b> {wiz['data']['link'] or 'Aucun'}\n"
+                    f"• <b>Clé d'activation :</b> <code>{wiz['data']['key'] or 'Aucune'}</code>\n"
+                    f"• <b>Vidéo d'installation :</b> {wiz['data']['video'] or 'Aucune'}\n\n"
                     "Cliquez sur <b>✅ Confirmer la livraison</b> pour envoyer dans la cloche du client.",
-                    reply_markup={"keyboard": [[{"text": "✅ Confirmer la livraison"}]], "resize_keyboard": True},
+                    reply_markup={"keyboard": [[{"text": "✅ Confirmer la livraison"}, {"text": "❌ Annuler"}]], "resize_keyboard": True},
                 )
                 return
 
         elif mode == "announce":
             set_setting("announcement", text.strip())
             admin_wizards.pop(chat_id, None)
-            send_tg_message(chat_id, "📢 <b>Nouvelle annonce publiée</b> sur SHADOW PASS !", reply_markup=admin_keyboard())
+            send_tg_message(chat_id, "📢 <b>Nouvelle annonce envoyée avec succès</b> sur SHADOW PASS !", reply_markup=admin_keyboard())
             return
 
         elif mode == "gift":
             if step == "title":
-                wiz["data"]["title"] = text.strip()
+                wiz["data"]["title"] = "" if is_no(text) else text.strip()
                 wiz["step"] = "duration"
                 send_tg_message(
                     chat_id,
@@ -1896,60 +1974,69 @@ def handle_admin_text(chat_id: str, text: str):
                 wiz["data"]["duration_label"] = dur_txt
                 wiz["data"]["expires_at_ts"] = time.time() + secs
                 wiz["data"]["expires_at_label"] = exp_dt.strftime("%d/%m/%Y %H:%M")
+                wiz["step"] = "code"
+                send_tg_message(chat_id, "🎟️ <b>Envoyez le code du cadeau</b> (ou répondez <code>non</code>) :")
+                return
+            if step == "code":
+                wiz["data"]["code"] = "" if is_no(text) else text.strip()
                 wiz["step"] = "link"
-                send_tg_message(chat_id, "🔗 <b>Envoyez maintenant le lien du cadeau</b> :")
+                send_tg_message(chat_id, "🔗 <b>Envoyez maintenant le lien du cadeau</b> (ou répondez <code>non</code>) :")
                 return
             if step == "link":
-                wiz["data"]["link"] = text.strip()
+                wiz["data"]["link"] = "" if is_no(text) else text.strip()
                 wiz["step"] = "key"
                 send_tg_message(
                     chat_id,
-                    "🔑 <b>Envoyez la clé</b> (ou répondez <b>non</b> si vous n'envoyez pas de clé, elle ne sera pas affichée) :",
+                    "🔑 <b>Envoyez la clé</b> (ou répondez <code>non</code> pour ne rien envoyer) :",
                 )
                 return
             if step == "key":
-                val = text.strip()
-                wiz["data"]["key"] = "" if val.lower() in {"non", "no", "aucune", "-"} else val
+                wiz["data"]["key"] = "" if is_no(text) else text.strip()
                 wiz["step"] = "video"
-                send_tg_message(chat_id, "🎬 <b>Envoyez maintenant le lien de la vidéo d'installation</b> :")
+                send_tg_message(chat_id, "🎬 <b>Envoyez maintenant le lien de la vidéo d'installation</b> (ou répondez <code>non</code>) :")
                 return
             if step == "video":
-                video_url = text.strip()
-                key_val = wiz["data"].get("key", "")
-                dur_lbl = wiz["data"].get("duration_label", "24 heures")
-                exp_lbl = wiz["data"].get("expires_at_label", "")
-                exec_sql(
-                    """
-                    INSERT INTO gifts (title, code, key_code, link_url, video_url, validity, expires_at_ts, expires_at_label, active, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
-                    """,
-                    (
-                        wiz["data"]["title"],
-                        "",
-                        key_val,
-                        wiz["data"].get("link", ""),
-                        video_url,
-                        dur_lbl,
-                        wiz["data"].get("expires_at_ts", 0),
-                        f"{dur_lbl} (jusqu'au {exp_lbl})",
-                        now_haiti_str(),
-                    ),
-                )
+                wiz["data"]["video"] = "" if is_no(text) else text.strip()
+                wiz["data"]["kind"] = "gift"
                 admin_wizards.pop(chat_id, None)
+                pending_deliveries[chat_id] = wiz["data"]
+                d = wiz["data"]
                 send_tg_message(
                     chat_id,
-                    f"🎁 <b>Cadeau Pass publié</b> pour <b>{dur_lbl}</b> (expire le <b>{exp_lbl}</b>, heure d'Haïti).",
-                    reply_markup=admin_keyboard(),
+                    "📋 <b>Récapitulatif Cadeau Pass :</b>\n"
+                    f"• <b>Titre :</b> {d['title'] or 'Non envoyé'}\n"
+                    f"• <b>Durée :</b> {d['duration_label']} (expire le <b>{d['expires_at_label']}</b>)\n"
+                    f"• <b>Code :</b> {d['code'] or 'Non envoyé'}\n"
+                    f"• <b>Lien :</b> {d['link'] or 'Non envoyé'}\n"
+                    f"• <b>Clé :</b> {d['key'] or 'Non envoyée'}\n"
+                    f"• <b>Vidéo :</b> {d['video'] or 'Non envoyée'}\n\n"
+                    "Cliquez sur <b>✅ Confirmer la livraison</b> pour publier.",
+                    reply_markup={"keyboard": [[{"text": "✅ Confirmer la livraison"}, {"text": "❌ Annuler"}]], "resize_keyboard": True},
                 )
                 return
 
+        elif mode == "links":
+            parts = [p.strip() for p in text.split("|", 1)]
+            if len(parts) == 2:
+                if not is_no(parts[0]):
+                    set_setting("default_link", parts[0])
+                if not is_no(parts[1]):
+                    set_setting("default_video", parts[1])
+            else:
+                if not is_no(text):
+                    set_setting("default_video", text.strip())
+            admin_wizards.pop(chat_id, None)
+            send_tg_message(chat_id, "🔗 <b>Liens enregistrés avec succès</b>.", reply_markup=admin_keyboard())
+            return
+
         elif mode == "natcash":
             parts = [p.strip() for p in text.split("|", 1)]
-            set_setting("natcash_number", parts[0])
-            if len(parts) == 2 and parts[1]:
+            if not is_no(parts[0]):
+                set_setting("natcash_number", parts[0])
+            if len(parts) == 2 and parts[1] and not is_no(parts[1]):
                 set_setting("natcash_holder", parts[1])
             admin_wizards.pop(chat_id, None)
-            send_tg_message(chat_id, "💳 <b>Informations NatCash mises à jour</b>.", reply_markup=admin_keyboard())
+            send_tg_message(chat_id, "💳 <b>Informations NatCash mises à jour avec succès</b>.", reply_markup=admin_keyboard())
             return
 
     if text == "📊 Finances":
@@ -1959,7 +2046,25 @@ def handle_admin_text(chat_id: str, text: str):
         send_tg_message(chat_id, "📢 <b>Envoyez le texte de la nouvelle annonce</b> :", reply_markup=admin_keyboard())
     elif text == "🎁 Cadeau Pass":
         admin_wizards[chat_id] = {"mode": "gift", "step": "title", "data": {}}
-        send_tg_message(chat_id, "🎁 <b>Envoyez le titre du Cadeau Pass</b> :", reply_markup=admin_keyboard())
+        send_tg_message(chat_id, "🎁 <b>Envoyez le titre du Cadeau Pass</b> (ou répondez <code>non</code>) :", reply_markup=admin_keyboard())
+    elif text == "🔗 Lien / Vidéo":
+        admin_wizards[chat_id] = {"mode": "links", "step": "pair", "data": {}}
+        send_tg_message(
+            chat_id,
+            "🔗 <b>Envoyez le lien et le lien vidéo</b> séparés par <code>|</code> (ou juste le lien vidéo) :",
+            reply_markup=admin_keyboard(),
+        )
+    elif text == "💬 Support":
+        send_tg_message(
+            chat_id,
+            f"💬 <b>SUPPORT SHADOW PASS</b>\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"🕒 <b>Heure d'Haïti :</b> <b>{now_haiti_str()}</b>\n"
+            f"📞 <b>Contact Telegram :</b> <b>{get_setting('telegram_contact', TELEGRAM_CONTACT)}</b>\n"
+            f"💳 <b>NatCash :</b> <code>{get_setting('natcash_number', NATCASH_NUMBER)}</code>\n"
+            f"📌 <b>Statut :</b> <b>En ligne</b>",
+            reply_markup=admin_keyboard(),
+        )
     elif text == "💳 NatCash":
         admin_wizards[chat_id] = {"mode": "natcash", "step": "info", "data": {}}
         send_tg_message(
@@ -2019,8 +2124,8 @@ def handle_callback(cb: dict):
         if is_panel:
             add_user_notification(
                 user_id=order["user_id"],
-                title=f"✅ Paiement validé — {order['order_code']}",
-                message="Votre paiement a été bien reçu et validé par l'administrateur, en attente de votre panel.",
+                title=f"✅ Commande approuvée — {order['order_code']}",
+                message="Votre commande est réussie, approuvée par l'administrateur, en attente de votre panel.",
             )
             admin_wizards[chat_id] = {
                 "mode": "deliver_panel",
@@ -2031,14 +2136,14 @@ def handle_callback(cb: dict):
                 chat_id,
                 f"✅ <b>Commande {order['order_code']} approuvée</b>\n"
                 f"👤 <b>Client :</b> <b>{order['customer_name']}</b> — <b>{order['total_htg']} HTG</b>\n"
-                "Le client a reçu la notification de validation.\n\n"
+                "Notification envoyée au client.\n\n"
                 "🔗 <b>Envoyez maintenant le lien du Panel</b> :",
             )
         else:
             add_user_notification(
                 user_id=order["user_id"],
-                title=f"✅ Paiement validé — {order['order_code']}",
-                message="Votre paiement a été bien reçu et validé par l'administrateur, en attente de votre VPN.",
+                title=f"✅ Commande approuvée — {order['order_code']}",
+                message="Votre commande est réussie, approuvée par l'administrateur, en attente de votre VPN.",
             )
             admin_wizards[chat_id] = {
                 "mode": "deliver_vpn",
@@ -2049,8 +2154,8 @@ def handle_callback(cb: dict):
                 chat_id,
                 f"✅ <b>Commande {order['order_code']} approuvée</b>\n"
                 f"👤 <b>Client :</b> <b>{order['customer_name']}</b> — <b>{order['total_htg']} HTG</b>\n"
-                "Le client a reçu la notification de validation.\n\n"
-                "🔗 <b>Envoyez maintenant le lien d'activation du VPN</b> :",
+                "Notification envoyée au client.\n\n"
+                "🔗 <b>Envoyez maintenant le lien du VPN</b> :",
             )
 
     elif data.startswith("reject:"):
@@ -2069,11 +2174,12 @@ def handle_callback(cb: dict):
 
 
 def poll_telegram():
+    if not TELEGRAM_TOKEN:
+        print("[TG POLL] Arrêté : token Telegram manquant.")
+        return
+    tg_api("deleteWebhook", {"drop_pending_updates": False})
     offset = None
     while True:
-        if not TELEGRAM_TOKEN:
-            time.sleep(10)
-            continue
         params = {"timeout": 25}
         if offset is not None:
             params["offset"] = offset
@@ -2091,7 +2197,13 @@ def poll_telegram():
                         if ADMIN_CHAT_ID and chat_id == ADMIN_CHAT_ID:
                             handle_admin_text(chat_id, text)
                         elif text.startswith("/start"):
-                            send_tg_message(chat_id, f"Bienvenue sur <b>{APP_NAME}</b> !")
+                            send_tg_message(
+                                chat_id,
+                                f"Bienvenue sur <b>{APP_NAME}</b> !\n🆔 <b>Votre Chat ID :</b> <code>{chat_id}</code>",
+                            )
+            else:
+                print(f"[TG GETUPDATES] {resp}")
+                time.sleep(5)
         except Exception as exc:
             print(f"[TG POLL ERROR] {exc}")
             time.sleep(5)
